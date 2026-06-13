@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+
+  <!-- Homepage -->
+  <url>
+    <loc>https://imagetoolslab.com/</loc>
+    <priority>1.0</priority>
+    <changefreq>weekly</changefreq>
+  </url>
+
+  <!-- Convert Tools -->
+  <url>
+    <loc>https://imagetoolslab.com/image-converter</loc>
+    <priority>0.9</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://imagetoolslab.com/jpg-to-png</loc>
+    <priority>0.9</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://imagetoolslab.com/png-to-jpg</loc>
+    <priority>0.9</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://imagetoolslab.com/webp-converter</loc>
+    <priority>0.9</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://imagetoolslab.com/heic-to-jpg</loc>
+    <priority>0.9</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://imagetoolslab.com/svg-to-png</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+
+  <!-- Optimize Tools -->
+  <url>
+    <loc>https://imagetoolslab.com/compress-image</loc>
+    <priority>0.9</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://imagetoolslab.com/resize-image</loc>
+    <priority>0.9</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://imagetoolslab.com/bulk-compress</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+
+  <!-- Edit Tools -->
+  <url>
+    <loc>https://imagetoolslab.com/crop-image</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://imagetoolslab.com/rotate-image</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://imagetoolslab.com/add-watermark</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://imagetoolslab.com/blur-background</loc>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://imagetoolslab.com/grayscale</loc>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://imagetoolslab.com/image-editor</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+
+  <!-- Utility Tools -->
+  <url>
+    <loc>https://imagetoolslab.com/image-metadata</loc>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://imagetoolslab.com/color-picker</loc>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://imagetoolslab.com/image-to-base64</loc>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+
+  <!-- PDF Tools -->
+  <url>
+    <loc>https://imagetoolslab.com/pdf-to-jpg</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://imagetoolslab.com/jpg-to-pdf</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+
+  <!-- Static Pages -->
+  <url>
+    <loc>https://imagetoolslab.com/privacy</loc>
+    <priority>0.3</priority>
+    <changefreq>yearly</changefreq>
+  </url>
+  <url>
+    <loc>https://imagetoolslab.com/terms</loc>
+    <priority>0.3</priority>
+    <changefreq>yearly</changefreq>
+  </url>
+  <url>
+    <loc>https://imagetoolslab.com/about</loc>
+    <priority>0.4</priority>
+    <changefreq>yearly</changefreq>
+  </url>
+  <url>
+    <loc>https://imagetoolslab.com/contact</loc>
+    <priority>0.4</priority>
+    <changefreq>yearly</changefreq>
+  </url>
+
+
+
+  <!-- Blog -->
+  <url><loc>https://imagetoolslab.com/blog</loc><priority>0.8</priority><changefreq>weekly</changefreq></url>
+  <url><loc>https://imagetoolslab.com/blog/how-to-compress-images-without-losing-quality</loc><priority>0.8</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://imagetoolslab.com/blog/jpg-vs-png-vs-webp</loc><priority>0.8</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://imagetoolslab.com/blog/resize-images-for-social-media</loc><priority>0.8</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://imagetoolslab.com/blog/what-is-heic-how-to-convert-to-jpg</loc><priority>0.7</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://imagetoolslab.com/blog/how-to-add-watermark-to-photos</loc><priority>0.7</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://imagetoolslab.com/blog/reduce-image-file-size-for-website</loc><priority>0.8</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://imagetoolslab.com/blog/how-to-convert-pdf-to-jpg-free</loc><priority>0.7</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://imagetoolslab.com/blog/best-free-online-image-tools-2025</loc><priority>0.8</priority><changefreq>monthly</changefreq></url>
+</urlset>

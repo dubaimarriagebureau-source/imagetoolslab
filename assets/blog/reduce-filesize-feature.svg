@@ -1,0 +1,43 @@
+<svg width="680" height="340" viewBox="0 0 680 340" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg5" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#14532d"/>
+      <stop offset="100%" stop-color="#166534"/>
+    </linearGradient>
+  </defs>
+  <!-- Background -->
+  <rect width="680" height="340" fill="url(#bg5)" rx="0"/>
+  <!-- Decorative circles -->
+  <circle cx="580" cy="50" r="140" fill="white" opacity="0.04"/>
+  <circle cx="620" cy="300" r="100" fill="white" opacity="0.04"/>
+  <circle cx="-20" cy="200" r="120" fill="white" opacity="0.04"/>
+  <!-- Grid dots -->
+  <g opacity="0.12">
+    <circle cx="480" cy="80" r="2" fill="white"/><circle cx="520" cy="80" r="2" fill="white"/><circle cx="560" cy="80" r="2" fill="white"/><circle cx="600" cy="80" r="2" fill="white"/>
+    <circle cx="480" cy="120" r="2" fill="white"/><circle cx="520" cy="120" r="2" fill="white"/><circle cx="560" cy="120" r="2" fill="white"/><circle cx="600" cy="120" r="2" fill="white"/>
+    <circle cx="480" cy="160" r="2" fill="white"/><circle cx="520" cy="160" r="2" fill="white"/><circle cx="560" cy="160" r="2" fill="white"/><circle cx="600" cy="160" r="2" fill="white"/>
+    <circle cx="480" cy="200" r="2" fill="white"/><circle cx="520" cy="200" r="2" fill="white"/><circle cx="560" cy="200" r="2" fill="white"/><circle cx="600" cy="200" r="2" fill="white"/>
+  </g>
+  <!-- Left accent line -->
+  <rect x="0" y="0" width="6" height="340" fill="#86efac" opacity="0.6"/>
+  <!-- Extra content -->
+  
+  <text x="60" y="115" font-family="Arial,sans-serif" font-size="13" fill="#86efac">1. Use WebP format</text>
+  <text x="60" y="140" font-family="Arial,sans-serif" font-size="13" fill="#86efac">2. Compress before upload</text>
+  <text x="60" y="165" font-family="Arial,sans-serif" font-size="13" fill="#86efac">3. Resize to display size</text>
+  <text x="60" y="190" font-family="Arial,sans-serif" font-size="13" fill="#86efac">4. Use lazy loading</text>
+  <text x="60" y="215" font-family="Arial,sans-serif" font-size="13" fill="#86efac">5. Batch compress...</text>
+  <text x="340" y="185" font-family="Arial,sans-serif" font-size="44" fill="#22c55e" font-weight="900">−60%</text>
+  <text x="340" y="210" font-family="Arial,sans-serif" font-size="13" fill="#86efac">page weight</text>
+  <!-- Icon box -->
+  <rect x="488" y="100" width="130" height="130" rx="20" fill="white" opacity="0.08"/>
+  <text x="553" y="182" font-family="Arial,sans-serif" font-size="60" text-anchor="middle">📉</text>
+  <!-- Title -->
+  <text x="60" y="58" font-family="Arial,sans-serif" font-size="26" font-weight="800" fill="white">10 Ways to Reduce Image File Size</text>
+  <!-- Subtitle -->
+  <text x="60" y="82" font-family="Arial,sans-serif" font-size="14" fill="#86efac">Speed up your website today</text>
+  <!-- Bottom bar -->
+  <rect x="0" y="306" width="680" height="34" fill="black" opacity="0.2"/>
+  <text x="16" y="327" font-family="Arial,sans-serif" font-size="13" fill="#86efac" font-weight="600">ImageToolsLab.com</text>
+  <text x="664" y="327" font-family="Arial,sans-serif" font-size="12" fill="#86efac" text-anchor="end" opacity="0.8">Free Online Image Tools</text>
+</svg>

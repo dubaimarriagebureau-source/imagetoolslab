@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Convert iPhone HEIC photos to JPG online free. No app needed, works in browser."/>
+  <title>HEIC to JPG Converter - ImageToolsLab</title>
+  <link rel="canonical" href="https://imagetoolslab.com/pages/heic-to-jpg.html"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg"/>
+</head>
+<body>
+<header class="header" id="header">
+  <div class="container header-inner">
+    <a href="/" class="logo">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+        <rect width="32" height="32" rx="8" fill="#6366f1"/>
+        <path d="M6 22L11 15L15 19L20 11L26 22H6Z" fill="white" opacity="0.9"/>
+        <circle cx="23" cy="10" r="3" fill="#a5b4fc"/>
+      </svg>
+      <span class="logo-text">ImageToolsLab</span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="../index.html#tools" class="nav-link">Tools</a>
+      <a href="/image-converter" class="nav-link">Convert</a>
+      <a href="/compress-image" class="nav-link">Compress</a>
+      <a href="/blog" class="nav-link nav-link-blog">📝 Blog</a>
+    </nav>
+    <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="/">Home</a> › <a href="../index.html#tools">Tools</a> › HEIC to JPG</div>
+    <h1>HEIC to JPG Converter</h1>
+    <p>Convert iPhone HEIC/HEIF photos to universal JPG format instantly — no app install needed.</p>
+  </div>
+</section>
+
+<section class="tool-section">
+  <div class="container">
+    <div class="tool-wrapper">
+      <div class="drop-area" id="dropArea">
+        <div class="drop-icon">📱</div>
+        <p class="drop-title">Drop HEIC file here or click to browse</p>
+        <p class="drop-sub">Supports .heic and .heif files from iPhone/iPad</p>
+        <input type="file" id="fileInput" accept=".heic,.heif,image/heic,image/heif,image/*" hidden/>
+        <button class="btn-primary" onclick="document.getElementById('fileInput').click()">Choose HEIC File</button>
+      </div>
+
+      <div class="tool-controls hidden" id="controls">
+        <div class="preview-area">
+          <div class="preview-box">
+            <p class="preview-label">Original</p>
+            <img id="previewImg" alt="Preview"/>
+            <p class="preview-meta" id="originalMeta"></p>
+          </div>
+          <div class="preview-box">
+            <p class="preview-label">Output (JPG)</p>
+            <canvas id="outputCanvas" style="max-width:100%;"></canvas>
+            <p class="preview-meta" id="outputMeta"></p>
+          </div>
+        </div>
+        <div class="controls-panel">
+          <div class="control-group">
+            <label>Quality: <span id="qualityVal">90</span>%</label>
+            <input type="range" id="quality" min="1" max="100" value="90"/>
+          </div>
+          <button class="btn-primary" id="convertBtn">Convert to JPG</button>
+          <button class="btn-secondary hidden" id="downloadBtn">⬇ Download JPG</button>
+          <p id="statusMsg" style="margin-top:10px;color:#6366f1;"></p>
+        </div>
+      </div>
+
+      <!-- Note about HEIC support -->
+      <div class="info-box" id="heicNote" style="margin-top:24px;">
+        <h3>⚠️ About HEIC Conversion</h3>
+        <p>HEIC is Apple's proprietary format. Most modern browsers can preview HEIC files but conversion support varies. For best results:</p>
+        <ul>
+          <li>Use <strong>Safari on Mac/iPhone</strong> — native HEIC support</li>
+          <li>Or rename your .heic file to .jpg and open it (iOS photos app can do this when sharing)</li>
+          <li>On iPhone: Go to <strong>Settings → Camera → Formats → Most Compatible</strong> to save as JPG by default</li>
+        </ul>
+        <p>If your file converts successfully below, great! If not, try the tip above.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-bottom"><div class="container"><p>© 2025 ImageToolsLab.com — <a href="/privacy">Privacy Policy</a></p></div></div>
+</footer>
+
+<script src="../js/main.js"></script>
+<script src="../js/smart-picker.js"></script>
+<script src="../js/seo-sections.js"></script>
+<script>
+// Try loading heic2any from CDN for actual HEIC support
+const script = document.createElement('script');
+script.src = 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
+document.head.appendChild(script);
+
+const dropArea = document.getElementById('dropArea');
+const fileInput = document.getElementById('fileInput');
+const controls = document.getElementById('controls');
+const previewImg = document.getElementById('previewImg');
+const outputCanvas = document.getElementById('outputCanvas');
+const qualitySlider = document.getElementById('quality');
+const qualityVal = document.getElementById('qualityVal');
+const originalMeta = document.getElementById('originalMeta');
+const outputMeta = document.getElementById('outputMeta');
+const convertBtn = document.getElementById('convertBtn');
+const downloadBtn = document.getElementById('downloadBtn');
+const statusMsg = document.getElementById('statusMsg');
+let currentFile = null;
+let convertedBlob = null;
+
+document.addEventListener('DOMContentLoaded', () => initSmartPicker({ containerId: 'dropArea', accept: 'image/*', label: 'Choose Image', subLabel: 'All image formats supported', icon: '📁', onFile: handleFile })); dropArea.addEventListener('dragover', e => { e.preventDefault(); dropArea.classList.add('drag-over'); });
+dropArea.addEventListener('dragleave', () => dropArea.classList.remove('drag-over'));
+dropArea.addEventListener('drop', e => { e.preventDefault(); dropArea.classList.remove('drag-over'); handleFile(e.dataTransfer.files[0]); });
+fileInput.addEventListener('change', () => handleFile(fileInput.files[0]));
+qualitySlider.addEventListener('input', () => qualityVal.textContent = qualitySlider.value);
+
+function handleFile(file) {
+  if (!file) return;
+  currentFile = file;
+  originalMeta.textContent = file.name + ' — ' + formatSize(file.size);
+  controls.classList.remove('hidden');
+  dropArea.classList.add('hidden');
+
+  // Try to preview
+  const reader = new FileReader();
+  reader.onload = e => {
+    previewImg.src = e.target.result;
+    previewImg.onerror = () => { previewImg.style.display='none'; };
+  };
+  reader.readAsDataURL(file);
+}
+
+convertBtn.addEventListener('click', async () => {
+  if (!currentFile) return;
+  statusMsg.textContent = 'Converting...';
+  convertBtn.disabled = true;
+
+  try {
+    let blob;
+    // Try heic2any if available
+    if (typeof heic2any !== 'undefined') {
+      blob = await heic2any({ blob: currentFile, toType: 'image/jpeg', quality: qualitySlider.value / 100 });
+      if (Array.isArray(blob)) blob = blob[0];
+    } else {
+      // Fallback: treat as regular image
+      blob = await regularConvert(currentFile);
+    }
+    convertedBlob = blob;
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = () => {
+      outputCanvas.width = img.width;
+      outputCanvas.height = img.height;
+      outputCanvas.getContext('2d').drawImage(img, 0, 0);
+    };
+    img.src = url;
+    outputMeta.textContent = 'Output size: ' + formatSize(blob.size);
+    statusMsg.textContent = '✅ Conversion successful!';
+    downloadBtn.classList.remove('hidden');
+    downloadBtn.onclick = () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = currentFile.name.replace(/\.(heic|heif)$/i, '') + '.jpg';
+      a.click();
+    };
+  } catch(err) {
+    statusMsg.textContent = '❌ Could not convert this HEIC file. Please try the tips below.';
+    console.error(err);
+  }
+  convertBtn.disabled = false;
+});
+
+function regularConvert(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width; canvas.height = img.height;
+        canvas.getContext('2d').drawImage(img, 0, 0);
+        canvas.toBlob(blob => blob ? resolve(blob) : reject('Canvas failed'), 'image/jpeg', qualitySlider.value/100);
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1048576) return (bytes/1024).toFixed(1) + ' KB';
+  return (bytes/1048576).toFixed(2) + ' MB';
+}
+</script>
+</body>
+</html>

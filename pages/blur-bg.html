@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Blur image background online free. Apply gaussian blur or artistic blur effects to your photos."/>
+  <title>Blur Image Background - ImageToolsLab</title>
+  <link rel="canonical" href="https://imagetoolslab.com/pages/blur-bg.html"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg"/>
+</head>
+<body>
+<header class="header" id="header">
+  <div class="container header-inner">
+    <a href="/" class="logo">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+        <rect width="32" height="32" rx="8" fill="#6366f1"/>
+        <path d="M6 22L11 15L15 19L20 11L26 22H6Z" fill="white" opacity="0.9"/>
+        <circle cx="23" cy="10" r="3" fill="#a5b4fc"/>
+      </svg>
+      <span class="logo-text">ImageToolsLab</span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="../index.html#tools" class="nav-link">Tools</a>
+      <a href="/compress-image" class="nav-link">Compress</a>
+      <a href="/blog" class="nav-link nav-link-blog">📝 Blog</a>
+    </nav>
+    <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="/">Home</a> › <a href="../index.html#tools">Tools</a> › Blur Background</div>
+    <h1>Blur Image / Background</h1>
+    <p>Apply blur effects to your entire image or create a tilt-shift / bokeh blur effect. 100% browser-based.</p>
+  </div>
+</section>
+
+<section class="tool-section">
+  <div class="container">
+    <div class="tool-wrapper">
+      <div class="drop-area" id="dropArea">
+        <div class="drop-icon">🌫️</div>
+        <p class="drop-title">Drop your image here or click to browse</p>
+        <p class="drop-sub">Supports JPG, PNG, WebP, GIF, BMP</p>
+        <input type="file" id="fileInput" accept="image/*" hidden/>
+        <button class="btn-primary" onclick="document.getElementById('fileInput').click()">Choose Image</button>
+      </div>
+
+      <div class="tool-controls hidden" id="controls">
+        <div class="preview-area">
+          <div class="preview-box">
+            <p class="preview-label">Original</p>
+            <img id="previewImg" alt="Original"/>
+          </div>
+          <div class="preview-box">
+            <p class="preview-label">Blurred</p>
+            <canvas id="outputCanvas" style="max-width:100%;border-radius:8px;"></canvas>
+          </div>
+        </div>
+        <div class="controls-panel">
+          <div class="control-group">
+            <label>Blur Mode</label>
+            <select id="blurMode">
+              <option value="full">Full Image Blur</option>
+              <option value="tiltshift">Tilt-Shift (blur top & bottom)</option>
+              <option value="radial">Radial (blur edges, sharp center)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label>Blur Strength: <span id="blurVal">10</span>px</label>
+            <input type="range" id="blurStrength" min="1" max="40" value="10"/>
+          </div>
+          <button class="btn-primary" id="applyBtn">Apply Blur</button>
+          <button class="btn-secondary hidden" id="downloadBtn">⬇ Download Image</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-bottom"><div class="container"><p>© 2025 ImageToolsLab.com — <a href="/privacy">Privacy Policy</a></p></div></div>
+</footer>
+
+<script src="../js/main.js"></script>
+<script src="../js/smart-picker.js"></script>
+<script src="../js/seo-sections.js"></script>
+<script>
+const dropArea = document.getElementById('dropArea');
+const fileInput = document.getElementById('fileInput');
+const controls = document.getElementById('controls');
+const previewImg = document.getElementById('previewImg');
+const outputCanvas = document.getElementById('outputCanvas');
+const blurStrength = document.getElementById('blurStrength');
+const blurVal = document.getElementById('blurVal');
+const applyBtn = document.getElementById('applyBtn');
+const downloadBtn = document.getElementById('downloadBtn');
+let currentFile = null; let imgLoaded = null;
+
+blurStrength.addEventListener('input', () => blurVal.textContent = blurStrength.value);
+document.addEventListener('DOMContentLoaded', () => initSmartPicker({ containerId: 'dropArea', accept: 'image/*', label: 'Choose Image', subLabel: 'All image formats supported', icon: '📁', onFile: handleFile })); dropArea.addEventListener('dragover', e => { e.preventDefault(); dropArea.classList.add('drag-over'); });
+dropArea.addEventListener('dragleave', () => dropArea.classList.remove('drag-over'));
+dropArea.addEventListener('drop', e => { e.preventDefault(); dropArea.classList.remove('drag-over'); handleFile(e.dataTransfer.files[0]); });
+fileInput.addEventListener('change', () => handleFile(fileInput.files[0]));
+
+function handleFile(file) {
+  if (!file || !file.type.startsWith('image/')) return alert('Please select an image.');
+  currentFile = file;
+  const reader = new FileReader();
+  reader.onload = e => {
+    previewImg.src = e.target.result;
+    imgLoaded = new Image();
+    imgLoaded.onload = () => { controls.classList.remove('hidden'); dropArea.classList.add('hidden'); };
+    imgLoaded.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+applyBtn.addEventListener('click', () => {
+  if (!imgLoaded) return;
+  const blur = parseInt(blurStrength.value);
+  const mode = document.getElementById('blurMode').value;
+  const w = imgLoaded.width, h = imgLoaded.height;
+  outputCanvas.width = w; outputCanvas.height = h;
+  const ctx = outputCanvas.getContext('2d');
+
+  if (mode === 'full') {
+    ctx.filter = `blur(${blur}px)`;
+    ctx.drawImage(imgLoaded, -blur*2, -blur*2, w + blur*4, h + blur*4);
+    ctx.filter = 'none';
+  } else if (mode === 'tiltshift') {
+    // Draw blurred version first
+    const offscreen = document.createElement('canvas');
+    offscreen.width = w; offscreen.height = h;
+    const octx = offscreen.getContext('2d');
+    octx.filter = `blur(${blur}px)`;
+    octx.drawImage(imgLoaded, -blur*2, -blur*2, w+blur*4, h+blur*4);
+    octx.filter = 'none';
+    ctx.drawImage(offscreen, 0, 0);
+    // Clear the center strip with sharp image
+    const zoneH = Math.floor(h * 0.4);
+    const zoneY = Math.floor(h * 0.3);
+    ctx.drawImage(imgLoaded, 0, zoneY, w, zoneH, 0, zoneY, w, zoneH);
+  } else { // radial
+    const offscreen = document.createElement('canvas');
+    offscreen.width = w; offscreen.height = h;
+    const octx = offscreen.getContext('2d');
+    octx.filter = `blur(${blur}px)`;
+    octx.drawImage(imgLoaded, -blur*2, -blur*2, w+blur*4, h+blur*4);
+    octx.filter = 'none';
+    ctx.drawImage(offscreen, 0, 0);
+    // Draw center sharp circle
+    const cx = w/2, cy = h/2, r = Math.min(w,h) * 0.3;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI*2);
+    ctx.clip();
+    ctx.drawImage(imgLoaded, 0, 0);
+    ctx.restore();
+  }
+
+  downloadBtn.classList.remove('hidden');
+  downloadBtn.onclick = () => {
+    const mime = currentFile.type === 'image/png' ? 'image/png' : 'image/jpeg';
+    outputCanvas.toBlob(blob => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = currentFile.name.replace(/\.[^.]+$/, '') + '_blurred.' + (mime === 'image/png' ? 'png' : 'jpg');
+      a.click();
+    }, mime, 0.92);
+  };
+});
+</script>
+</body>
+</html>

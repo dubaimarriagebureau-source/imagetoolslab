@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="ImageToolsLab Blog — Free guides, tutorials and tips on image compression, conversion, resizing and optimization."/>
+  <title>Blog — Image Tips, Tutorials & Guides — ImageToolsLab</title>
+  <link rel="canonical" href="https://imagetoolslab.com/blog"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg"/>
+  <style>
+    .blog-index-hero{background:linear-gradient(135deg,#eef2ff 0%,#f5f3ff 100%);padding:60px 0 48px;text-align:center}
+    .blog-index-hero h1{font-size:clamp(2rem,4vw,3rem);font-weight:800;color:#0f172a;margin-bottom:12px;font-family:'Space Grotesk',sans-serif}
+    .blog-index-hero p{font-size:1.1rem;color:#64748b;max-width:520px;margin:0 auto}
+    .blog-index-section{padding:64px 0}
+    .blog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:24px;margin-top:40px}
+    .blog-card{background:white;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;transition:transform .2s,box-shadow .2s;text-decoration:none;color:inherit;display:flex;flex-direction:column}
+    .blog-card:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(99,102,241,.12);border-color:#c7d2fe}
+    .blog-card-banner{height:8px}
+    .blog-card-body{padding:24px;flex:1;display:flex;flex-direction:column}
+    .blog-card-tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;display:inline-block;padding:3px 10px;border-radius:20px}
+    .blog-card h2{font-size:1.05rem;font-weight:800;color:#0f172a;line-height:1.4;margin-bottom:10px;font-family:'Space Grotesk',sans-serif}
+    .blog-card p{font-size:13px;color:#64748b;line-height:1.6;flex:1;margin-bottom:16px}
+    .blog-card-footer{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#94a3b8;margin-top:auto;padding-top:14px;border-top:1px solid #f1f5f9}
+    .blog-card-read{color:#6366f1;font-weight:700;font-size:13px}
+    .breadcrumb{font-size:13px;color:#94a3b8;margin-bottom:20px}
+    .breadcrumb a{color:#6366f1;text-decoration:none}
+  </style>
+  <style>
+    .blog-card-thumb { width:100%; height:180px; overflow:hidden; background:#eef2ff; border-radius:16px 16px 0 0; }
+    .blog-card-thumb img { width:100%; height:180px; object-fit:cover; display:block; border-radius:16px 16px 0 0; border:none; }
+    .blog-card-banner { display:none; }
+  </style>
+</head>
+<body>
+<header class="header" id="header">
+  <div class="container header-inner">
+    <a href="/" class="logo"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="#6366f1"/><path d="M6 22L11 15L15 19L20 11L26 22H6Z" fill="white" opacity="0.9"/><circle cx="23" cy="10" r="3" fill="#a5b4fc"/></svg><span class="logo-text">ImageToolsLab</span></a>
+    <nav class="nav" id="nav">
+      <a href="/#tools" class="nav-link">Tools</a>
+      <a href="/compress-image" class="nav-link">Compress</a>
+      <a href="/image-converter" class="nav-link">Convert</a>
+      <a href="/blog" class="nav-link active">Blog</a>
+    </nav>
+    <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<section class="blog-index-hero">
+  <div class="container">
+    <div class="breadcrumb" style="justify-content:center;display:flex"><a href="/">Home</a> › Blog</div>
+    <h1>Image Tips, Tutorials & Guides</h1>
+    <p>Free guides to help you compress, convert, resize and optimize images like a pro.</p>
+  </div>
+</section>
+
+<section class="blog-index-section">
+  <div class="container">
+    <div class="blog-grid">
+
+      <a href="/blog/how-to-compress-images-without-losing-quality" class="blog-card">
+        <div class="blog-card-thumb"><img src="../assets/blog/compress-feature.svg" alt="Compress Images" width="680" height="340" style="width:100%;height:180px;object-fit:cover;display:block;" loading="lazy"/></div>
+        <div class="blog-card-banner" style="background:#6366f1"></div>
+        <div class="blog-card-body">
+          <span class="blog-card-tag" style="background:#eef2ff;color:#6366f1">Tutorial</span>
+          <h2>How to Compress Images Without Losing Quality</h2>
+          <p>Large images slow down your website. Learn exactly which quality settings to use for every situation — and cut file sizes by up to 90%.</p>
+          <div class="blog-card-footer">
+            <span>⏱ 4 min read</span>
+            <span class="blog-card-read">Read Article →</span>
+          </div>
+        </div>
+      </a>
+
+      <a href="/blog/jpg-vs-png-vs-webp" class="blog-card">
+        <div class="blog-card-thumb"><img src="../assets/blog/jpg-png-webp-feature.svg" alt="JPG vs PNG vs WebP" width="680" height="340" style="width:100%;height:180px;object-fit:cover;display:block;" loading="lazy"/></div>
+        <div class="blog-card-banner" style="background:#f59e0b"></div>
+        <div class="blog-card-body">
+          <span class="blog-card-tag" style="background:#fef3c7;color:#d97706">Comparison</span>
+          <h2>JPG vs PNG vs WebP — Which Format Should You Use?</h2>
+          <p>Choosing the wrong format can double your file size. A clear breakdown of when to use each format and why it matters for website speed.</p>
+          <div class="blog-card-footer">
+            <span>⏱ 5 min read</span>
+            <span class="blog-card-read">Read Article →</span>
+          </div>
+        </div>
+      </a>
+
+      <a href="/blog/resize-images-for-social-media" class="blog-card">
+        <div class="blog-card-thumb"><img src="../assets/blog/social-media-feature.svg" alt="Social Media Sizes" width="680" height="340" style="width:100%;height:180px;object-fit:cover;display:block;" loading="lazy"/></div>
+        <div class="blog-card-banner" style="background:#ec4899"></div>
+        <div class="blog-card-body">
+          <span class="blog-card-tag" style="background:#fce7f3;color:#be185d">Tutorial</span>
+          <h2>How to Resize Images for Social Media (2025 Guide)</h2>
+          <p>Instagram, Facebook, Twitter, LinkedIn, YouTube — every platform has different size requirements. The complete 2025 cheat sheet.</p>
+          <div class="blog-card-footer">
+            <span>⏱ 5 min read</span>
+            <span class="blog-card-read">Read Article →</span>
+          </div>
+        </div>
+      </a>
+
+      <a href="/blog/what-is-heic-how-to-convert-to-jpg" class="blog-card">
+        <div class="blog-card-thumb"><img src="../assets/blog/heic-jpg-feature.svg" alt="HEIC to JPG" width="680" height="340" style="width:100%;height:180px;object-fit:cover;display:block;" loading="lazy"/></div>
+        <div class="blog-card-banner" style="background:#7c3aed"></div>
+        <div class="blog-card-body">
+          <span class="blog-card-tag" style="background:#f5f3ff;color:#7c3aed">Informational</span>
+          <h2>What is HEIC and How to Convert It to JPG Free</h2>
+          <p>iPhone photos that won't open on Windows? Here's what HEIC is and three ways to convert HEIC to JPG instantly — no software needed.</p>
+          <div class="blog-card-footer">
+            <span>⏱ 4 min read</span>
+            <span class="blog-card-read">Read Article →</span>
+          </div>
+        </div>
+      </a>
+
+      <a href="/blog/how-to-add-watermark-to-photos" class="blog-card">
+        <div class="blog-card-thumb"><img src="../assets/blog/watermark-feature.svg" alt="Add Watermark" width="680" height="340" style="width:100%;height:180px;object-fit:cover;display:block;" loading="lazy"/></div>
+        <div class="blog-card-banner" style="background:#0891b2"></div>
+        <div class="blog-card-body">
+          <span class="blog-card-tag" style="background:#ecfeff;color:#0891b2">Tutorial</span>
+          <h2>How to Add a Watermark to Your Photos Online Free</h2>
+          <p>Protect your images from unauthorized use. Learn the right watermark position, opacity, and text for different use cases.</p>
+          <div class="blog-card-footer">
+            <span>⏱ 3 min read</span>
+            <span class="blog-card-read">Read Article →</span>
+          </div>
+        </div>
+      </a>
+
+      <a href="/blog/reduce-image-file-size-for-website" class="blog-card">
+        <div class="blog-card-thumb"><img src="../assets/blog/reduce-filesize-feature.svg" alt="Reduce File Size" width="680" height="340" style="width:100%;height:180px;object-fit:cover;display:block;" loading="lazy"/></div>
+        <div class="blog-card-banner" style="background:#16a34a"></div>
+        <div class="blog-card-body">
+          <span class="blog-card-tag" style="background:#f0fdf4;color:#16a34a">Guide</span>
+          <h2>10 Ways to Reduce Image File Size for Your Website</h2>
+          <p>Images make up 60% of page weight. These 10 techniques will cut your page load time significantly and improve your Google ranking.</p>
+          <div class="blog-card-footer">
+            <span>⏱ 6 min read</span>
+            <span class="blog-card-read">Read Article →</span>
+          </div>
+        </div>
+      </a>
+
+      <a href="/blog/how-to-convert-pdf-to-jpg-free" class="blog-card">
+        <div class="blog-card-thumb"><img src="../assets/blog/pdf-to-jpg-feature.svg" alt="PDF to JPG" width="680" height="340" style="width:100%;height:180px;object-fit:cover;display:block;" loading="lazy"/></div>
+        <div class="blog-card-banner" style="background:#dc2626"></div>
+        <div class="blog-card-body">
+          <span class="blog-card-tag" style="background:#fef2f2;color:#dc2626">Tutorial</span>
+          <h2>How to Convert PDF to JPG Free Online (No Software Needed)</h2>
+          <p>Extract any PDF page as a high-quality image in your browser. No Acrobat, no signup, no file uploads — completely private.</p>
+          <div class="blog-card-footer">
+            <span>⏱ 3 min read</span>
+            <span class="blog-card-read">Read Article →</span>
+          </div>
+        </div>
+      </a>
+
+      <a href="/blog/best-free-online-image-tools-2025" class="blog-card">
+        <div class="blog-card-thumb"><img src="../assets/blog/best-tools-feature.svg" alt="Best Free Tools" width="680" height="340" style="width:100%;height:180px;object-fit:cover;display:block;" loading="lazy"/></div>
+        <div class="blog-card-banner" style="background:#6366f1"></div>
+        <div class="blog-card-body">
+          <span class="blog-card-tag" style="background:#eef2ff;color:#6366f1">Comparison</span>
+          <h2>Best Free Online Image Tools in 2025 (No Sign-Up Required)</h2>
+          <p>A complete roundup of the best free browser-based image tools for compression, conversion, editing and more — with no account needed.</p>
+          <div class="blog-card-footer">
+            <span>⏱ 5 min read</span>
+            <span class="blog-card-read">Read Article →</span>
+          </div>
+        </div>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<section style="background:#eef2ff;padding:48px 0;text-align:center">
+  <div class="container">
+    <h2 style="font-size:1.6rem;font-weight:800;color:#0f172a;margin-bottom:12px;font-family:'Space Grotesk',sans-serif">Ready to Try the Tools?</h2>
+    <p style="color:#64748b;margin-bottom:24px">20+ free image tools — no account, no watermarks, 100% browser-based.</p>
+    <a href="/#tools" class="btn-primary">View All Tools →</a>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-bottom"><div class="container"><p>© 2025 ImageToolsLab.com — <a href="/privacy" style="color:#a5b4fc;">Privacy Policy</a></p></div></div>
+</footer>
+<script src="../js/main.js"></script>
+</body>
+</html>

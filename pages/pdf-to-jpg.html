@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Convert PDF pages to JPG images online free. Extract each PDF page as a high quality JPG."/>
+  <title>PDF to JPG Converter - ImageToolsLab</title>
+  <link rel="canonical" href="https://imagetoolslab.com/pages/pdf-to-jpg.html"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg"/>
+  <!-- PDF.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+</head>
+<body>
+<header class="header" id="header">
+  <div class="container header-inner">
+    <a href="/" class="logo">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+        <rect width="32" height="32" rx="8" fill="#6366f1"/>
+        <path d="M6 22L11 15L15 19L20 11L26 22H6Z" fill="white" opacity="0.9"/>
+        <circle cx="23" cy="10" r="3" fill="#a5b4fc"/>
+      </svg>
+      <span class="logo-text">ImageToolsLab</span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="../index.html#tools" class="nav-link">Tools</a>
+      <a href="/image-converter" class="nav-link">Convert</a>
+      <a href="/blog" class="nav-link nav-link-blog">📝 Blog</a>
+    </nav>
+    <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="/">Home</a> › <a href="../index.html#tools">Tools</a> › PDF to JPG</div>
+    <h1>PDF to JPG Converter</h1>
+    <p>Extract each page from a PDF as a high-quality JPG image. Download individual pages or all as ZIP.</p>
+  </div>
+</section>
+
+<section class="tool-section">
+  <div class="container">
+    <div class="tool-wrapper">
+      <div class="drop-area" id="dropArea">
+        <div class="drop-icon">📄</div>
+        <p class="drop-title">Drop your PDF here or click to browse</p>
+        <p class="drop-sub">Supports .pdf files — processed 100% in your browser</p>
+        <input type="file" id="fileInput" accept=".pdf,application/pdf" hidden/>
+        <button class="btn-primary" onclick="document.getElementById('fileInput').click()">Choose PDF File</button>
+      </div>
+
+      <div class="hidden" id="controls">
+        <div class="controls-panel" style="margin-bottom:20px;">
+          <div class="control-group">
+            <label>Image Quality: <span id="qualityVal">95</span>%</label>
+            <input type="range" id="quality" min="50" max="100" value="95"/>
+          </div>
+          <div class="control-group">
+            <label>Resolution Scale: <span id="scaleVal">2</span>x</label>
+            <input type="range" id="scale" min="1" max="4" step="0.5" value="2"/>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn-primary" id="convertBtn">Convert All Pages</button>
+            <button class="btn-secondary hidden" id="downloadZipBtn">⬇ Download All as ZIP</button>
+          </div>
+          <p id="statusMsg" style="margin-top:10px;color:#6366f1;font-weight:500;"></p>
+        </div>
+        <div id="pageGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.page-card { border:1px solid #e2e8f0; border-radius:10px; overflow:hidden; background:white; }
+.page-card canvas { width:100%; display:block; }
+.page-card-footer { padding:10px 12px; display:flex; justify-content:space-between; align-items:center; }
+.page-card-label { font-size:13px; font-weight:600; color:#475569; }
+.page-dl-btn { padding:5px 10px; background:#6366f1; color:white; border:none; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer; }
+.page-dl-btn:hover { background:#4f46e5; }
+</style>
+
+<footer class="footer">
+  <div class="footer-bottom"><div class="container"><p>© 2025 ImageToolsLab.com — <a href="/privacy">Privacy Policy</a></p></div></div>
+</footer>
+
+<script src="../js/main.js"></script>
+<script src="../js/smart-picker.js"></script>
+<script src="../js/seo-sections.js"></script>
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+const dropArea = document.getElementById('dropArea');
+const fileInput = document.getElementById('fileInput');
+const controlsDiv = document.getElementById('controls');
+const pageGrid = document.getElementById('pageGrid');
+const statusMsg = document.getElementById('statusMsg');
+const qualitySlider = document.getElementById('quality');
+const qualityVal = document.getElementById('qualityVal');
+const scaleSlider = document.getElementById('scale');
+const scaleVal = document.getElementById('scaleVal');
+const convertBtn = document.getElementById('convertBtn');
+const downloadZipBtn = document.getElementById('downloadZipBtn');
+let pdfDoc = null; let pageBlobs = {};
+
+qualitySlider.addEventListener('input', () => qualityVal.textContent = qualitySlider.value);
+scaleSlider.addEventListener('input', () => scaleVal.textContent = scaleSlider.value);
+document.addEventListener('DOMContentLoaded', () => initSmartPicker({ containerId: 'dropArea', accept: 'image/*', label: 'Choose Image', subLabel: 'All image formats supported', icon: '📁', onFile: handleFile })); dropArea.addEventListener('dragover', e => { e.preventDefault(); dropArea.classList.add('drag-over'); });
+dropArea.addEventListener('dragleave', () => dropArea.classList.remove('drag-over'));
+dropArea.addEventListener('drop', e => { e.preventDefault(); dropArea.classList.remove('drag-over'); handleFile(e.dataTransfer.files[0]); });
+fileInput.addEventListener('change', () => handleFile(fileInput.files[0]));
+
+async function handleFile(file) {
+  if (!file || file.type !== 'application/pdf') return alert('Please select a PDF file.');
+  statusMsg.textContent = 'Loading PDF...';
+  controlsDiv.classList.remove('hidden');
+  dropArea.classList.add('hidden');
+  const arrayBuffer = await file.arrayBuffer();
+  pdfDoc = await pdfjsLib.getDocument(arrayBuffer).promise;
+  statusMsg.textContent = `✅ PDF loaded — ${pdfDoc.numPages} page(s). Click "Convert All Pages" to begin.`;
+}
+
+convertBtn.addEventListener('click', async () => {
+  if (!pdfDoc) return;
+  pageBlobs = {}; pageGrid.innerHTML = '';
+  convertBtn.disabled = true;
+  const quality = qualitySlider.value / 100;
+  const scale = parseFloat(scaleSlider.value);
+
+  for (let i = 1; i <= pdfDoc.numPages; i++) {
+    statusMsg.textContent = `Converting page ${i} of ${pdfDoc.numPages}...`;
+    const page = await pdfDoc.getPage(i);
+    const viewport = page.getViewport({scale});
+    const canvas = document.createElement('canvas');
+    canvas.width = viewport.width; canvas.height = viewport.height;
+    await page.render({canvasContext: canvas.getContext('2d'), viewport}).promise;
+
+    const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', quality));
+    pageBlobs[i] = blob;
+
+    // Create card
+    const card = document.createElement('div'); card.className = 'page-card';
+    const thumb = document.createElement('canvas');
+    const maxW = 200; const ratio = maxW / canvas.width;
+    thumb.width = maxW; thumb.height = canvas.height * ratio;
+    thumb.getContext('2d').drawImage(canvas, 0, 0, thumb.width, thumb.height);
+    const footer = document.createElement('div'); footer.className = 'page-card-footer';
+    footer.innerHTML = `<span class="page-card-label">Page ${i}</span>`;
+    const dlBtn = document.createElement('button'); dlBtn.className = 'page-dl-btn'; dlBtn.textContent = '⬇';
+    dlBtn.onclick = () => { const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`page_${i}.jpg`; a.click(); };
+    footer.appendChild(dlBtn);
+    card.appendChild(thumb); card.appendChild(footer);
+    pageGrid.appendChild(card);
+  }
+  statusMsg.textContent = `✅ All ${pdfDoc.numPages} pages converted!`;
+  convertBtn.disabled = false;
+  downloadZipBtn.classList.remove('hidden');
+});
+
+downloadZipBtn.addEventListener('click', async () => {
+  const zip = new JSZip();
+  Object.entries(pageBlobs).forEach(([i, blob]) => zip.file(`page_${i}.jpg`, blob));
+  const content = await zip.generateAsync({type:'blob'});
+  saveAs(content, 'pdf_pages.zip');
+});
+</script>
+</body>
+</html>

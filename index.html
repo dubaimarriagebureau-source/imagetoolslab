@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Free online image tools. Convert, compress, resize, crop, and edit images instantly in your browser. No upload needed for most tools."/>
+  <meta name="keywords" content="image converter, image compressor, resize image, crop image, jpg to png, png to jpg, webp converter, free image tools"/>
+  <meta property="og:title" content="ImageToolsLab - Free Online Image Tools"/>
+  <meta property="og:description" content="Convert, compress, resize, crop images online for free. 20+ tools, browser-based, 100% private."/>
+  <meta property="og:url" content="https://imagetoolslab.com"/>
+  <title>ImageToolsLab - Free Online Image Tools</title>
+  <link rel="canonical" href="https://imagetoolslab.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg"/>
+  <style>
+    /* Blog nav button — desktop */
+    .nav-link-blog {
+      background: #6366f1 !important;
+      color: white !important;
+      padding: 7px 16px !important;
+      border-radius: 8px !important;
+      font-weight: 700 !important;
+      transition: background .15s, transform .15s !important;
+    }
+    .nav-link-blog:hover {
+      background: #4f46e5 !important;
+      color: white !important;
+      transform: translateY(-1px);
+    }
+    /* Mobile nav — make blog button full width styled */
+    @media (max-width: 768px) {
+      .nav-link-blog {
+        display: block;
+        text-align: center;
+        margin: 8px 16px 4px !important;
+        padding: 12px 16px !important;
+        border-radius: 10px !important;
+        width: calc(100% - 32px);
+        box-sizing: border-box;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header" id="header">
+  <div class="container header-inner">
+    <a href="index.html" class="logo">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+        <rect width="32" height="32" rx="8" fill="#6366f1"/>
+        <path d="M6 22L11 15L15 19L20 11L26 22H6Z" fill="white" opacity="0.9"/>
+        <circle cx="23" cy="10" r="3" fill="#a5b4fc"/>
+      </svg>
+      <span class="logo-text">ImageToolsLab</span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="#tools" class="nav-link">Tools</a>
+      <a href="/image-converter" class="nav-link">Convert</a>
+      <a href="/compress-image" class="nav-link">Compress</a>
+      <a href="#features" class="nav-link">Features</a>
+      <a href="/blog" class="nav-link nav-link-blog">📝 Blog</a>
+    </nav>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-badge">✨ 100% Free &amp; Browser-Based</div>
+    <h1 class="hero-title">Powerful Image Tools,<br/><span class="gradient-text">Instant Results</span></h1>
+    <p class="hero-sub">Convert, compress, resize, crop and edit images in seconds. No signup, no watermark, no limits — all processing happens in your browser.</p>
+    
+    <!-- Upload Zone -->
+    <div class="upload-zone" id="heroUploadZone">
+      <div class="upload-icon">
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+          <circle cx="24" cy="24" r="23" stroke="#6366f1" stroke-width="2" stroke-dasharray="4 4"/>
+          <path d="M24 14V34M14 24L24 14L34 24" stroke="#6366f1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <p class="upload-main">Drop your image here</p>
+      <p class="upload-sub">or choose from any source below</p>
+      <!-- Smart Picker injects here -->
+      <div id="heroPickerZone"></div>
+      <div class="upload-formats">Supports JPG, PNG, WebP, GIF, BMP, SVG, AVIF &amp; more</div>
+    </div>
+
+    <!-- Quick Tool Selector (appears after file chosen) -->
+    <div class="tool-selector hidden" id="toolSelector">
+      <p class="tool-selector-label">What do you want to do?</p>
+      <div class="quick-tools">
+        <a href="/compress-image" class="quick-tool">🗜️ Compress</a>
+        <a href="/image-converter" class="quick-tool">🔄 Convert</a>
+        <a href="/resize-image" class="quick-tool">↔️ Resize</a>
+        <a href="/crop-image" class="quick-tool">✂️ Crop</a>
+        <a href="/rotate-image" class="quick-tool">🔃 Rotate</a>
+        <a href="/add-watermark" class="quick-tool">🔏 Watermark</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="container stats-inner">
+    <div class="stat"><span class="stat-num">20+</span><span class="stat-label">Free Tools</span></div>
+    <div class="stat-divider"></div>
+    <div class="stat"><span class="stat-num">50+</span><span class="stat-label">Formats Supported</span></div>
+    <div class="stat-divider"></div>
+    <div class="stat"><span class="stat-num">0</span><span class="stat-label">Data Uploaded*</span></div>
+    <div class="stat-divider"></div>
+    <div class="stat"><span class="stat-num">100%</span><span class="stat-label">Free Forever</span></div>
+  </div>
+</div>
+
+<!-- TOOLS GRID -->
+<section class="tools-section" id="tools">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-eyebrow">All Tools</div>
+      <h2 class="section-title">Everything you need for images</h2>
+      <p class="section-sub">Professional-grade tools, completely free, no account required.</p>
+    </div>
+
+    <!-- Category Tabs -->
+    <div class="category-tabs">
+      <button class="cat-tab active" data-cat="all">All</button>
+      <button class="cat-tab" data-cat="convert">Convert</button>
+      <button class="cat-tab" data-cat="optimize">Optimize</button>
+      <button class="cat-tab" data-cat="edit">Edit</button>
+      <button class="cat-tab" data-cat="utility">Utility</button>
+    </div>
+
+    <div class="tools-grid" id="toolsGrid">
+
+      <!-- CONVERT Tools -->
+      <a href="/image-converter" class="tool-card" data-cat="convert">
+        <div class="tool-icon" style="background:#eef2ff;">🔄</div>
+        <div class="tool-info">
+          <h3>Image Converter</h3>
+          <p>Convert between JPG, PNG, WebP, AVIF, GIF, BMP, TIFF, SVG</p>
+        </div>
+        <span class="tool-badge popular">Popular</span>
+      </a>
+
+      <a href="/jpg-to-png" class="tool-card" data-cat="convert">
+        <div class="tool-icon" style="background:#fef3c7;">🖼️</div>
+        <div class="tool-info">
+          <h3>JPG to PNG</h3>
+          <p>Convert JPG images to transparent PNG format</p>
+        </div>
+      </a>
+
+      <a href="/png-to-jpg" class="tool-card" data-cat="convert">
+        <div class="tool-icon" style="background:#fce7f3;">📸</div>
+        <div class="tool-info">
+          <h3>PNG to JPG</h3>
+          <p>Convert PNG to compressed JPG with quality control</p>
+        </div>
+      </a>
+
+      <a href="/webp-converter" class="tool-card" data-cat="convert">
+        <div class="tool-icon" style="background:#d1fae5;">⚡</div>
+        <div class="tool-info">
+          <h3>WebP Converter</h3>
+          <p>Convert any image to/from WebP format for web</p>
+        </div>
+        <span class="tool-badge new">New</span>
+      </a>
+
+      <a href="/heic-to-jpg" class="tool-card" data-cat="convert">
+        <div class="tool-icon" style="background:#ede9fe;">📱</div>
+        <div class="tool-info">
+          <h3>HEIC to JPG</h3>
+          <p>Convert iPhone HEIC photos to JPG instantly</p>
+        </div>
+        <span class="tool-badge popular">Popular</span>
+      </a>
+
+      <a href="/svg-to-png" class="tool-card" data-cat="convert">
+        <div class="tool-icon" style="background:#fef9c3;">🎨</div>
+        <div class="tool-info">
+          <h3>SVG to PNG</h3>
+          <p>Convert vector SVG files to raster PNG images</p>
+        </div>
+      </a>
+
+      <!-- OPTIMIZE Tools -->
+      <a href="/compress-image" class="tool-card" data-cat="optimize">
+        <div class="tool-icon" style="background:#ecfdf5;">🗜️</div>
+        <div class="tool-info">
+          <h3>Image Compressor</h3>
+          <p>Reduce image file size up to 90% without quality loss</p>
+        </div>
+        <span class="tool-badge popular">Popular</span>
+      </a>
+
+      <a href="/resize-image" class="tool-card" data-cat="optimize">
+        <div class="tool-icon" style="background:#eff6ff;">↔️</div>
+        <div class="tool-info">
+          <h3>Resize Image</h3>
+          <p>Resize images to exact pixels, percentage, or preset sizes</p>
+        </div>
+      </a>
+
+      <a href="/bulk-compress" class="tool-card" data-cat="optimize">
+        <div class="tool-icon" style="background:#fff7ed;">📦</div>
+        <div class="tool-info">
+          <h3>Bulk Compressor</h3>
+          <p>Compress multiple images at once, download as ZIP</p>
+        </div>
+        <span class="tool-badge new">New</span>
+      </a>
+
+      <!-- EDIT Tools -->
+      <a href="/crop-image" class="tool-card" data-cat="edit">
+        <div class="tool-icon" style="background:#f0fdf4;">✂️</div>
+        <div class="tool-info">
+          <h3>Crop Image</h3>
+          <p>Free-hand crop or crop to exact aspect ratios</p>
+        </div>
+      </a>
+
+      <a href="/rotate-image" class="tool-card" data-cat="edit">
+        <div class="tool-icon" style="background:#fdf4ff;">🔃</div>
+        <div class="tool-info">
+          <h3>Rotate &amp; Flip</h3>
+          <p>Rotate images 90°/180° or flip horizontally/vertically</p>
+        </div>
+      </a>
+
+      <a href="/add-watermark" class="tool-card" data-cat="edit">
+        <div class="tool-icon" style="background:#fff1f2;">🔏</div>
+        <div class="tool-info">
+          <h3>Add Watermark</h3>
+          <p>Add text or image watermarks to protect your photos</p>
+        </div>
+      </a>
+
+      <a href="/blur-background" class="tool-card" data-cat="edit">
+        <div class="tool-icon" style="background:#f0f9ff;">🌫️</div>
+        <div class="tool-info">
+          <h3>Blur Background</h3>
+          <p>Apply blur effect to image backgrounds easily</p>
+        </div>
+        <span class="tool-badge new">New</span>
+      </a>
+
+      <a href="/grayscale" class="tool-card" data-cat="edit">
+        <div class="tool-icon" style="background:#f8fafc;">⬛</div>
+        <div class="tool-info">
+          <h3>Grayscale</h3>
+          <p>Convert color images to black &amp; white</p>
+        </div>
+      </a>
+
+      <!-- UTILITY Tools -->
+      <a href="/image-metadata" class="tool-card" data-cat="utility">
+        <div class="tool-icon" style="background:#f1f5f9;">🔍</div>
+        <div class="tool-info">
+          <h3>Image Metadata</h3>
+          <p>View EXIF data, GPS location, camera info from photos</p>
+        </div>
+      </a>
+
+      <a href="/color-picker" class="tool-card" data-cat="utility">
+        <div class="tool-icon" style="background:#fef2f2;">🎨</div>
+        <div class="tool-info">
+          <h3>Color Picker</h3>
+          <p>Extract colors from any image and get hex/RGB values</p>
+        </div>
+      </a>
+
+      <a href="/image-to-base64" class="tool-card" data-cat="utility">
+        <div class="tool-icon" style="background:#f7fee7;">💻</div>
+        <div class="tool-info">
+          <h3>Image to Base64</h3>
+          <p>Convert images to Base64 string for web embedding</p>
+        </div>
+      </a>
+
+      <a href="/pdf-to-jpg" class="tool-card" data-cat="convert">
+        <div class="tool-icon" style="background:#fef3c7;">📄</div>
+        <div class="tool-info">
+          <h3>PDF to JPG</h3>
+          <p>Extract pages from PDF as high-quality JPG images</p>
+        </div>
+      </a>
+
+      <a href="/jpg-to-pdf" class="tool-card" data-cat="convert">
+        <div class="tool-icon" style="background:#ecfeff;">📋</div>
+        <div class="tool-info">
+          <h3>JPG to PDF</h3>
+          <p>Combine multiple images into a single PDF document</p>
+        </div>
+      </a>
+
+      <a href="/image-editor" class="tool-card" data-cat="edit">
+        <div class="tool-icon" style="background:#ede9fe;">🖌️</div>
+        <div class="tool-info">
+          <h3>Image Editor</h3>
+          <p>Adjust brightness, contrast, saturation, and filters</p>
+        </div>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features-section" id="features">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-eyebrow">Why ImageToolsLab</div>
+      <h2 class="section-title">Built different, by design</h2>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🔒</div>
+        <h3>100% Private</h3>
+        <p>Most tools process images directly in your browser using JavaScript. Your files never leave your device — zero server uploads required.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <h3>Lightning Fast</h3>
+        <p>No waiting for server uploads or downloads. Browser-based processing means instant results on any device.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📱</div>
+        <h3>Works Everywhere</h3>
+        <p>Full functionality on Windows, Mac, Linux, iOS, and Android. Any modern browser, no app download needed.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🆓</div>
+        <h3>Always Free</h3>
+        <p>No hidden fees, no watermarks, no file size tricks. All 20+ tools are completely free to use with no account required.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🎯</div>
+        <h3>No Watermarks</h3>
+        <p>Your output is clean. We never add logos, watermarks, or branding to your converted or compressed images.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🌐</div>
+        <h3>50+ Formats</h3>
+        <p>Support for JPG, PNG, WebP, AVIF, GIF, BMP, TIFF, SVG, HEIC, and many more image formats.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-section">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-eyebrow">Simple Process</div>
+      <h2 class="section-title">3 steps. Done.</h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h3>Upload</h3>
+        <p>Drag &amp; drop or click to select your image. Supports all common formats.</p>
+      </div>
+      <div class="step-arrow">→</div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h3>Choose Tool</h3>
+        <p>Select what you want to do — convert, compress, resize, edit, or more.</p>
+      </div>
+      <div class="step-arrow">→</div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h3>Download</h3>
+        <p>Click download and get your processed image instantly — free, clean, no watermark.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BANNER -->
+<section class="cta-section">
+  <div class="container cta-inner">
+    <div class="cta-content">
+      <h2>Ready to process your images?</h2>
+      <p>Join thousands of designers, developers and creators using ImageToolsLab daily.</p>
+    </div>
+    <a href="#tools" class="btn-primary">Start for Free →</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <a href="index.html" class="logo">
+        <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+          <rect width="32" height="32" rx="8" fill="#6366f1"/>
+          <path d="M6 22L11 15L15 19L20 11L26 22H6Z" fill="white" opacity="0.9"/>
+          <circle cx="23" cy="10" r="3" fill="#a5b4fc"/>
+        </svg>
+        <span class="logo-text">ImageToolsLab</span>
+      </a>
+      <p>Free, private, browser-based image tools for everyone.</p>
+    </div>
+
+    <div class="footer-cols">
+      <div class="footer-col">
+        <h4>Convert</h4>
+        <a href="/jpg-to-png">JPG to PNG</a>
+        <a href="/png-to-jpg">PNG to JPG</a>
+        <a href="/webp-converter">WebP Converter</a>
+        <a href="/heic-to-jpg">HEIC to JPG</a>
+        <a href="/svg-to-png">SVG to PNG</a>
+      </div>
+      <div class="footer-col">
+        <h4>Optimize</h4>
+        <a href="/compress-image">Compress Image</a>
+        <a href="/resize-image">Resize Image</a>
+        <a href="/bulk-compress">Bulk Compress</a>
+      </div>
+      <div class="footer-col">
+        <h4>Edit</h4>
+        <a href="/crop-image">Crop Image</a>
+        <a href="/rotate-image">Rotate &amp; Flip</a>
+        <a href="/add-watermark">Add Watermark</a>
+        <a href="/grayscale">Grayscale</a>
+        <a href="/image-editor">Image Editor</a>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <a href="/about">About Us</a>
+        <a href="/blog">Blog</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Use</a>
+        <a href="/contact">Contact</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <div class="container">
+      <p>© 2025 ImageToolsLab.com — All rights reserved. <small>* Most tools are 100% client-side. Some tools may require server processing for advanced formats.</small></p>
+    </div>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+<script src="js/smart-picker.js"></script>
+<script>
+  // ── Homepage Smart Picker ──
+  document.addEventListener('DOMContentLoaded', function() {
+
+    // Override drop-zone styles for homepage (fits inside upload-zone)
+    const style = document.createElement('style');
+    style.textContent = `
+      #heroPickerZone .itl-drop-zone {
+        border: none !important;
+        background: transparent !important;
+        padding: 0 !important;
+        border-radius: 0 !important;
+      }
+      #heroPickerZone .itl-drop-zone.drag-over {
+        background: transparent !important;
+        transform: none !important;
+      }
+      #heroPickerZone .itl-drop-icon,
+      #heroPickerZone .itl-drop-title,
+      #heroPickerZone .itl-drop-sub { display: none !important; }
+      #heroPickerZone .itl-picker-btn-row {
+        box-shadow: 0 4px 16px rgba(99,102,241,.3) !important;
+      }
+      #heroPickerZone .itl-choose-btn {
+        font-size: 16px !important;
+        padding: 13px 24px !important;
+        border-radius: 12px 0 0 12px !important;
+      }
+      #heroPickerZone .itl-dropdown-trigger {
+        padding: 13px 16px !important;
+        border-radius: 0 12px 12px 0 !important;
+      }
+    `;
+    document.head.appendChild(style);
+
+    initSmartPicker({
+      containerId: 'heroPickerZone',
+      accept: 'image/*',
+      label: 'Choose Image',
+      subLabel: '',
+      icon: '',
+      onFile: function(file) {
+        // Store file for tool pages and show quick tool selector
+        sessionStorage.setItem('itl_pending_file', file.name);
+        sessionStorage.setItem('itl_pending_type', file.type);
+        // Show tool selector
+        const sel = document.getElementById('toolSelector');
+        if (sel) {
+          sel.classList.remove('hidden');
+          sel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+    });
+
+    // Also keep drag & drop on the outer upload zone
+    const outerZone = document.getElementById('heroUploadZone');
+    if (outerZone) {
+      outerZone.addEventListener('dragover', e => {
+        e.preventDefault();
+        outerZone.style.borderColor = '#6366f1';
+        outerZone.style.background = 'rgba(99,102,241,0.05)';
+      });
+      outerZone.addEventListener('dragleave', () => {
+        outerZone.style.borderColor = '';
+        outerZone.style.background = '';
+      });
+      outerZone.addEventListener('drop', e => {
+        e.preventDefault();
+        outerZone.style.borderColor = '';
+        outerZone.style.background = '';
+        const file = e.dataTransfer.files[0];
+        if (file && file.type.startsWith('image/')) {
+          const sel = document.getElementById('toolSelector');
+          if (sel) {
+            sel.classList.remove('hidden');
+            sel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }
+      });
+    }
+  });
+</script>
+</body>
+</html>

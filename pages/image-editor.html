@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Free online image editor. Adjust brightness, contrast, saturation, hue, blur and more. No signup."/>
+  <title>Image Editor - ImageToolsLab</title>
+  <link rel="canonical" href="https://imagetoolslab.com/pages/image-editor.html"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg"/>
+</head>
+<body>
+<header class="header" id="header">
+  <div class="container header-inner">
+    <a href="/" class="logo">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+        <rect width="32" height="32" rx="8" fill="#6366f1"/>
+        <path d="M6 22L11 15L15 19L20 11L26 22H6Z" fill="white" opacity="0.9"/>
+        <circle cx="23" cy="10" r="3" fill="#a5b4fc"/>
+      </svg>
+      <span class="logo-text">ImageToolsLab</span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="../index.html#tools" class="nav-link">Tools</a>
+      <a href="/compress-image" class="nav-link">Compress</a>
+      <a href="/blog" class="nav-link nav-link-blog">📝 Blog</a>
+    </nav>
+    <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="/">Home</a> › <a href="../index.html#tools">Tools</a> › Image Editor</div>
+    <h1>Image Editor</h1>
+    <p>Adjust brightness, contrast, saturation, hue, blur, and apply filters. Real-time live preview.</p>
+  </div>
+</section>
+
+<section class="tool-section">
+  <div class="container">
+    <div class="tool-wrapper">
+      <div class="drop-area" id="dropArea">
+        <div class="drop-icon">🖌️</div>
+        <p class="drop-title">Drop your image here or click to browse</p>
+        <p class="drop-sub">Supports JPG, PNG, WebP, GIF, BMP</p>
+        <input type="file" id="fileInput" accept="image/*" hidden/>
+        <button class="btn-primary" onclick="document.getElementById('fileInput').click()">Choose Image</button>
+      </div>
+
+      <div class="hidden" id="editorArea">
+        <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;">
+          <!-- Preview -->
+          <div style="flex:1;min-width:280px;">
+            <canvas id="canvas" style="max-width:100%;border-radius:10px;border:1px solid #e2e8f0;display:block;"></canvas>
+            <p id="imgMeta" style="font-size:12px;color:#94a3b8;margin-top:6px;text-align:center;"></p>
+          </div>
+          <!-- Controls -->
+          <div style="flex:0 0 260px;">
+            <div class="editor-controls">
+
+              <div class="editor-preset-row">
+                <p style="font-size:13px;font-weight:600;color:#475569;margin-bottom:8px;">Quick Presets</p>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                  <button class="preset-btn" onclick="applyPreset('original')">Original</button>
+                  <button class="preset-btn" onclick="applyPreset('vivid')">Vivid</button>
+                  <button class="preset-btn" onclick="applyPreset('cool')">Cool</button>
+                  <button class="preset-btn" onclick="applyPreset('warm')">Warm</button>
+                  <button class="preset-btn" onclick="applyPreset('bw')">B&W</button>
+                  <button class="preset-btn" onclick="applyPreset('vintage')">Vintage</button>
+                  <button class="preset-btn" onclick="applyPreset('fade')">Fade</button>
+                  <button class="preset-btn" onclick="applyPreset('sharp')">Sharp</button>
+                </div>
+              </div>
+
+              <div id="sliders"></div>
+
+              <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;">
+                <button class="btn-primary" id="downloadBtn">⬇ Download</button>
+                <button class="btn-secondary" onclick="resetAll()">Reset</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.editor-controls { background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:16px; }
+.editor-preset-row { margin-bottom:16px; padding-bottom:16px; border-bottom:1px solid #e2e8f0; }
+.preset-btn { padding:5px 10px; background:white; border:1px solid #e2e8f0; border-radius:6px; font-size:12px; font-weight:600; color:#475569; cursor:pointer; transition:all 0.15s; }
+.preset-btn:hover { border-color:#6366f1; color:#6366f1; background:#eef2ff; }
+.slider-row { margin-bottom:12px; }
+.slider-row label { display:flex; justify-content:space-between; font-size:13px; font-weight:600; color:#475569; margin-bottom:4px; }
+.slider-row input[type=range] { width:100%; }
+</style>
+
+<footer class="footer">
+  <div class="footer-bottom"><div class="container"><p>© 2025 ImageToolsLab.com — <a href="/privacy">Privacy Policy</a></p></div></div>
+</footer>
+
+<script src="../js/main.js"></script>
+<script src="../js/smart-picker.js"></script>
+<script src="../js/seo-sections.js"></script>
+<script>
+const dropArea = document.getElementById('dropArea');
+const fileInput = document.getElementById('fileInput');
+const editorArea = document.getElementById('editorArea');
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const slidersDiv = document.getElementById('sliders');
+let originalImg = null; let currentFile = null;
+
+const adjustments = {
+  brightness: { label:'Brightness', min:-100, max:100, val:0, unit:'%' },
+  contrast:   { label:'Contrast',   min:-100, max:100, val:0, unit:'%' },
+  saturation: { label:'Saturation', min:-100, max:100, val:0, unit:'%' },
+  hue:        { label:'Hue Rotate', min:0,    max:360, val:0, unit:'°' },
+  blur:       { label:'Blur',       min:0,    max:20,  val:0, unit:'px' },
+  sepia:      { label:'Sepia',      min:0,    max:100, val:0, unit:'%' },
+  opacity:    { label:'Opacity',    min:10,   max:100, val:100, unit:'%' },
+};
+
+// Build sliders
+Object.entries(adjustments).forEach(([key, adj]) => {
+  const row = document.createElement('div'); row.className = 'slider-row';
+  row.innerHTML = `<label><span>${adj.label}</span><span id="val-${key}">${adj.val}${adj.unit}</span></label>
+    <input type="range" id="sl-${key}" min="${adj.min}" max="${adj.max}" value="${adj.val}"/>`;
+  slidersDiv.appendChild(row);
+  document.getElementById('sl-'+key).addEventListener('input', function() {
+    adjustments[key].val = parseInt(this.value);
+    document.getElementById('val-'+key).textContent = this.value + adj.unit;
+    applyFilters();
+  });
+});
+
+document.addEventListener('DOMContentLoaded', () => initSmartPicker({ containerId: 'dropArea', accept: 'image/*', label: 'Choose Image', subLabel: 'All image formats supported', icon: '📁', onFile: handleFile })); dropArea.addEventListener('dragover', e => { e.preventDefault(); dropArea.classList.add('drag-over'); });
+dropArea.addEventListener('dragleave', () => dropArea.classList.remove('drag-over'));
+dropArea.addEventListener('drop', e => { e.preventDefault(); dropArea.classList.remove('drag-over'); handleFile(e.dataTransfer.files[0]); });
+fileInput.addEventListener('change', () => handleFile(fileInput.files[0]));
+
+function handleFile(file) {
+  if (!file || !file.type.startsWith('image/')) return alert('Please select an image.');
+  currentFile = file;
+  const reader = new FileReader();
+  reader.onload = e => {
+    originalImg = new Image();
+    originalImg.onload = () => {
+      canvas.width = originalImg.width; canvas.height = originalImg.height;
+      applyFilters();
+      document.getElementById('imgMeta').textContent = `${originalImg.width}×${originalImg.height}px · ${formatSize(file.size)}`;
+      editorArea.classList.remove('hidden'); dropArea.classList.add('hidden');
+    };
+    originalImg.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function applyFilters() {
+  if (!originalImg) return;
+  const b = adjustments.brightness.val;
+  const c = adjustments.contrast.val;
+  const s = adjustments.saturation.val;
+  const h = adjustments.hue.val;
+  const bl = adjustments.blur.val;
+  const se = adjustments.sepia.val;
+  const op = adjustments.opacity.val;
+
+  ctx.filter = [
+    `brightness(${1 + b/100})`,
+    `contrast(${1 + c/100})`,
+    `saturate(${1 + s/100})`,
+    `hue-rotate(${h}deg)`,
+    `blur(${bl}px)`,
+    `sepia(${se/100})`,
+    `opacity(${op/100})`
+  ].join(' ');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.drawImage(originalImg, bl>0?-bl*2:-0, bl>0?-bl*2:-0, canvas.width+(bl>0?bl*4:0), canvas.height+(bl>0?bl*4:0));
+  ctx.filter = 'none';
+}
+
+function resetAll() {
+  Object.keys(adjustments).forEach(key => {
+    adjustments[key].val = key === 'opacity' ? 100 : 0;
+    document.getElementById('sl-'+key).value = adjustments[key].val;
+    document.getElementById('val-'+key).textContent = adjustments[key].val + adjustments[key].unit;
+  });
+  applyFilters();
+}
+
+function applyPreset(name) {
+  const presets = {
+    original: {},
+    vivid:    { brightness:10, contrast:20, saturation:40 },
+    cool:     { hue:200, saturation:20, brightness:-5 },
+    warm:     { hue:30, saturation:20, brightness:10 },
+    bw:       { saturation:-100 },
+    vintage:  { sepia:60, contrast:-10, brightness:10, saturation:-20 },
+    fade:     { contrast:-30, brightness:20, saturation:-20, opacity:85 },
+    sharp:    { contrast:30, brightness:5, saturation:10 },
+  };
+  Object.keys(adjustments).forEach(key => { adjustments[key].val = presets[name][key] !== undefined ? presets[name][key] : (key==='opacity'?100:0); document.getElementById('sl-'+key).value=adjustments[key].val; document.getElementById('val-'+key).textContent=adjustments[key].val+adjustments[key].unit; });
+  applyFilters();
+}
+
+document.getElementById('downloadBtn').addEventListener('click', () => {
+  if (!originalImg) return;
+  applyFilters();
+  const mime = currentFile && currentFile.type === 'image/png' ? 'image/png' : 'image/jpeg';
+  canvas.toBlob(blob => {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    const fname = currentFile ? currentFile.name.replace(/\.[^.]+$/, '') + '_edited.' + (mime==='image/png'?'png':'jpg') : 'edited_image.jpg';
+    a.download = fname; a.click();
+  }, mime, 0.93);
+});
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1048576) return (bytes/1024).toFixed(1) + ' KB';
+  return (bytes/1048576).toFixed(2) + ' MB';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PNG to JPG — ImageToolsLab</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/style.css"/>
+</head>
+<body>
+<header class="header" id="header">
+  <div class="container header-inner">
+    <a href="/" class="logo">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="#6366f1"/><path d="M6 22L11 15L15 19L20 11L26 22H6Z" fill="white" opacity="0.9"/><circle cx="23" cy="10" r="3" fill="#a5b4fc"/></svg>
+      <span class="logo-text">ImageToolsLab</span>
+    </a>
+    <nav class="nav"><a href="/" class="nav-link">← All Tools</a>  <a href="/blog" class="nav-link nav-link-blog">📝 Blog</a>
+    </nav>
+  </div>
+</header>
+<main class="tool-page"><div class="container">
+  <div class="tool-page-header">
+    <div class="section-eyebrow">📸 Convert</div>
+    <h1>PNG to JPG Converter</h1>
+    <p>Convert PNG to JPG with quality control. Choose background color for transparent areas.</p>
+  </div>
+  <div class="tool-workspace">
+    <div class="tool-panel">
+      <div class="drop-area" id="dropArea">
+        <div style="font-size:2.5rem;margin-bottom:12px">📸</div>
+        <p>Drop your PNG here or click to browse</p>
+        <button class="btn-upload" style="margin-top:8px">Choose PNG</button>
+        <input type="file" id="fileInput" accept="image/png" hidden/>
+      </div>
+    </div>
+    <div class="tool-panel hidden" id="settingsPanel">
+      <h2>Conversion Settings</h2>
+      <div class="controls">
+        <div class="control-row">
+          <span class="control-label">Quality</span>
+          <div class="range-wrap">
+            <input type="range" id="qualityRange" min="10" max="100" value="90"/>
+            <span class="range-val" id="qualityVal">90%</span>
+          </div>
+        </div>
+        <div class="control-row">
+          <span class="control-label">Background</span>
+          <input type="color" id="bgColor" value="#ffffff" style="width:48px;height:34px;padding:2px;border:1px solid var(--border);border-radius:6px;"/>
+          <span style="font-size:0.82rem;color:var(--text3);margin-left:8px;">Replaces transparent areas</span>
+        </div>
+      </div>
+      <div class="action-row" style="margin-top:20px">
+        <button class="btn btn-convert" id="convertBtn">📸 Convert to JPG</button>
+        <button class="btn btn-reset" id="resetBtn">Reset</button>
+      </div>
+    </div>
+    <div class="tool-panel hidden" id="resultPanel">
+      <h2>Result</h2>
+      <div class="preview-area">
+        <div class="preview-box"><div class="preview-label">Original PNG</div><img id="origImg" src="" alt=""/><div class="preview-info" id="origInfo">—</div></div>
+        <div class="preview-box"><div class="preview-label">Converted JPG</div><img id="convImg" src="" alt=""/><div class="preview-info" id="convInfo">—</div></div>
+      </div>
+      <div class="action-row" style="margin-top:16px">
+        <button class="btn btn-download" id="dlBtn">⬇️ Download JPG</button>
+        <button class="btn btn-reset" id="resetBtn2">Convert Another</button>
+      </div>
+    </div>
+  </div>
+</div></main>
+<footer class="footer"><div class="footer-bottom"><div class="container"><p>© 2025 <a href="/" style="color:#a5b4fc">ImageToolsLab.com</a></p></div></div></footer>
+<script src="../js/main.js"></script>
+<script src="../js/smart-picker.js"></script>
+<script src="../js/seo-sections.js"></script>
+<script>
+  let origFile=null,outBlob=null;
+  const qRange=document.getElementById('qualityRange');
+  qRange.addEventListener('input',()=>document.getElementById('qualityVal').textContent=qRange.value+'%');
+  window.addEventListener('load',()=>{
+    initSmartPicker({ containerId: 'dropArea', accept: 'image/png', label: 'Choose PNG', subLabel: 'PNG files supported', icon: '📸', onFile: (file) => {
+      if(!file.type.match(/png/)){showToast('Please upload a PNG file.','error');return;}
+      origFile=file;
+      document.getElementById('origImg').src=URL.createObjectURL(file);
+      document.getElementById('origInfo').textContent=formatBytes(file.size)+' · PNG';
+      document.getElementById('settingsPanel').classList.remove('hidden');
+    });
+  });
+  document.getElementById('convertBtn').addEventListener('click',async()=>{
+    if(!origFile)return;
+    const img=new Image(); const url=URL.createObjectURL(origFile);
+    await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url;});
+    const canvas=document.createElement('canvas');
+    canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+    const ctx=canvas.getContext('2d');
+    ctx.fillStyle=document.getElementById('bgColor').value;
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(img,0,0);
+    URL.revokeObjectURL(url);
+    outBlob=await canvasToBlob(canvas,'image/jpeg',parseInt(qRange.value)/100);
+    document.getElementById('convImg').src=URL.createObjectURL(outBlob);
+    document.getElementById('convInfo').textContent=formatBytes(outBlob.size)+' · JPG';
+    document.getElementById('resultPanel').classList.remove('hidden');
+    showToast('Converted to JPG!','success');
+  });
+  document.getElementById('dlBtn').addEventListener('click',()=>{
+    if(!outBlob||!origFile)return;
+    downloadBlob(outBlob,origFile.name.replace(/\.[^.]+$/,'')+'.jpg');
+    showToast('Download started!','success');
+  });
+  [document.getElementById('resetBtn'),document.getElementById('resetBtn2')].forEach(b=>b.addEventListener('click',()=>{
+    origFile=null;outBlob=null;document.getElementById('fileInput').value='';
+    document.getElementById('settingsPanel').classList.add('hidden');
+    document.getElementById('resultPanel').classList.add('hidden');
+  }));
+</script>
+</body>
+</html>

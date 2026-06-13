@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="View image EXIF metadata, GPS location, camera info, and photo details online free."/>
+  <title>Image Metadata Viewer - ImageToolsLab</title>
+  <link rel="canonical" href="https://imagetoolslab.com/pages/metadata.html"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/exif-js/2.3.0/exif.min.js"></script>
+</head>
+<body>
+<header class="header" id="header">
+  <div class="container header-inner">
+    <a href="/" class="logo">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+        <rect width="32" height="32" rx="8" fill="#6366f1"/>
+        <path d="M6 22L11 15L15 19L20 11L26 22H6Z" fill="white" opacity="0.9"/>
+        <circle cx="23" cy="10" r="3" fill="#a5b4fc"/>
+      </svg>
+      <span class="logo-text">ImageToolsLab</span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="../index.html#tools" class="nav-link">Tools</a>
+      <a href="/compress-image" class="nav-link">Compress</a>
+      <a href="/blog" class="nav-link nav-link-blog">📝 Blog</a>
+    </nav>
+    <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="/">Home</a> › <a href="../index.html#tools">Tools</a> › Image Metadata</div>
+    <h1>Image Metadata Viewer</h1>
+    <p>View EXIF data, camera settings, GPS location, and other hidden metadata from your photos.</p>
+  </div>
+</section>
+
+<section class="tool-section">
+  <div class="container">
+    <div class="tool-wrapper">
+      <div class="drop-area" id="dropArea">
+        <div class="drop-icon">🔍</div>
+        <p class="drop-title">Drop your photo here or click to browse</p>
+        <p class="drop-sub">Works best with JPG photos from digital cameras or smartphones</p>
+        <input type="file" id="fileInput" accept="image/*" hidden/>
+        <button class="btn-primary" onclick="document.getElementById('fileInput').click()">Choose Image</button>
+      </div>
+
+      <div class="hidden" id="results">
+        <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;margin-bottom:28px;">
+          <img id="previewImg" alt="Preview" style="width:200px;height:200px;object-fit:cover;border-radius:12px;border:1px solid #e2e8f0;"/>
+          <div id="basicInfo"></div>
+        </div>
+        <div id="exifTable"></div>
+        <div id="gpsSection"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.meta-table { width:100%; border-collapse:collapse; margin-bottom:24px; }
+.meta-table th { text-align:left; padding:10px 14px; background:#f1f5f9; font-size:13px; font-weight:600; color:#475569; }
+.meta-table td { padding:10px 14px; border-bottom:1px solid #f1f5f9; font-size:14px; }
+.meta-table tr:last-child td { border-bottom:none; }
+.meta-section-title { font-size:17px; font-weight:700; margin:20px 0 10px; color:#1e293b; }
+.basic-info-item { display:flex; gap:8px; font-size:14px; margin-bottom:6px; }
+.basic-info-label { font-weight:600; color:#64748b; min-width:100px; }
+.gps-map-btn { display:inline-block; margin-top:10px; padding:8px 18px; background:#6366f1; color:white; border-radius:8px; text-decoration:none; font-size:14px; font-weight:600; }
+</style>
+
+<footer class="footer">
+  <div class="footer-bottom"><div class="container"><p>© 2025 ImageToolsLab.com — <a href="/privacy">Privacy Policy</a></p></div></div>
+</footer>
+
+<script src="../js/main.js"></script>
+<script src="../js/smart-picker.js"></script>
+<script src="../js/seo-sections.js"></script>
+<script>
+const dropArea = document.getElementById('dropArea');
+const fileInput = document.getElementById('fileInput');
+const results = document.getElementById('results');
+const previewImg = document.getElementById('previewImg');
+const basicInfo = document.getElementById('basicInfo');
+const exifTable = document.getElementById('exifTable');
+const gpsSection = document.getElementById('gpsSection');
+
+document.addEventListener('DOMContentLoaded', () => initSmartPicker({ containerId: 'dropArea', accept: 'image/*', label: 'Choose Image', subLabel: 'All image formats supported', icon: '📁', onFile: handleFile })); dropArea.addEventListener('dragover', e => { e.preventDefault(); dropArea.classList.add('drag-over'); });
+dropArea.addEventListener('dragleave', () => dropArea.classList.remove('drag-over'));
+dropArea.addEventListener('drop', e => { e.preventDefault(); dropArea.classList.remove('drag-over'); handleFile(e.dataTransfer.files[0]); });
+fileInput.addEventListener('change', () => handleFile(fileInput.files[0]));
+
+function handleFile(file) {
+  if (!file || !file.type.startsWith('image/')) return alert('Please select an image.');
+  const reader = new FileReader();
+  reader.onload = e => {
+    previewImg.src = e.target.result;
+    const img = new Image();
+    img.onload = () => {
+      basicInfo.innerHTML = `
+        <div class="meta-section-title">Basic Info</div>
+        <div class="basic-info-item"><span class="basic-info-label">File Name:</span><span>${file.name}</span></div>
+        <div class="basic-info-item"><span class="basic-info-label">File Size:</span><span>${formatSize(file.size)}</span></div>
+        <div class="basic-info-item"><span class="basic-info-label">Dimensions:</span><span>${img.width} × ${img.height} px</span></div>
+        <div class="basic-info-item"><span class="basic-info-label">Type:</span><span>${file.type}</span></div>
+        <div class="basic-info-item"><span class="basic-info-label">Last Modified:</span><span>${new Date(file.lastModified).toLocaleString()}</span></div>
+      `;
+    };
+    img.src = e.target.result;
+
+    // EXIF
+    if (typeof EXIF !== 'undefined') {
+      EXIF.getData(img, function() {
+        const allTags = EXIF.getAllTags(this);
+        const keys = Object.keys(allTags);
+        if (keys.length === 0) {
+          exifTable.innerHTML = '<p style="color:#64748b;margin-top:12px;">No EXIF metadata found in this image.</p>';
+        } else {
+          const interesting = ['Make','Model','DateTime','DateTimeOriginal','ExposureTime','FNumber','ISOSpeedRatings','Flash','FocalLength','Software','Orientation','WhiteBalance','GPSLatitude','GPSLongitude'];
+          let rows = '';
+          interesting.forEach(key => {
+            if (allTags[key] !== undefined && allTags[key] !== '') {
+              rows += `<tr><td><strong>${key}</strong></td><td>${formatExifValue(key, allTags[key])}</td></tr>`;
+            }
+          });
+          // remaining keys
+          keys.forEach(key => {
+            if (!interesting.includes(key) && allTags[key] !== undefined && typeof allTags[key] !== 'object') {
+              rows += `<tr><td>${key}</td><td>${allTags[key]}</td></tr>`;
+            }
+          });
+          exifTable.innerHTML = `<div class="meta-section-title">EXIF Data</div><table class="meta-table"><thead><tr><th>Property</th><th>Value</th></tr></thead><tbody>${rows}</tbody></table>`;
+
+          // GPS
+          const lat = EXIF.getTag(this,'GPSLatitude');
+          const latRef = EXIF.getTag(this,'GPSLatitudeRef');
+          const lon = EXIF.getTag(this,'GPSLongitude');
+          const lonRef = EXIF.getTag(this,'GPSLongitudeRef');
+          if (lat && lon) {
+            const latDec = convertDMS(lat, latRef);
+            const lonDec = convertDMS(lon, lonRef);
+            gpsSection.innerHTML = `<div class="meta-section-title">📍 GPS Location</div><p>${latDec.toFixed(6)}, ${lonDec.toFixed(6)}</p><a href="https://www.google.com/maps?q=${latDec},${lonDec}" target="_blank" class="gps-map-btn">View on Google Maps</a>`;
+          }
+        }
+      });
+    }
+    dropArea.classList.add('hidden');
+    results.classList.remove('hidden');
+  };
+  reader.readAsDataURL(file);
+}
+
+function convertDMS(dms, ref) {
+  const d = dms[0] + dms[1]/60 + dms[2]/3600;
+  return (ref === 'S' || ref === 'W') ? -d : d;
+}
+
+function formatExifValue(key, val) {
+  if (key === 'ExposureTime') return val < 1 ? `1/${Math.round(1/val)}s` : val + 's';
+  if (key === 'FNumber') return 'f/' + val;
+  if (key === 'FocalLength') return val + 'mm';
+  if (Array.isArray(val)) return val.join(', ');
+  return val;
+}
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1048576) return (bytes/1024).toFixed(1) + ' KB';
+  return (bytes/1048576).toFixed(2) + ' MB';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Compress images online for free. Reduce JPG, PNG, WebP file size up to 90% without visible quality loss."/>
+  <title>Image Compressor — ImageToolsLab</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg"/>
+</head>
+<body>
+
+<header class="header" id="header">
+  <div class="container header-inner">
+    <a href="/" class="logo">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+        <rect width="32" height="32" rx="8" fill="#6366f1"/>
+        <path d="M6 22L11 15L15 19L20 11L26 22H6Z" fill="white" opacity="0.9"/>
+        <circle cx="23" cy="10" r="3" fill="#a5b4fc"/>
+      </svg>
+      <span class="logo-text">ImageToolsLab</span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="/" class="nav-link">← All Tools</a>
+      <a href="/image-converter" class="nav-link">Convert</a>
+      <a href="/resize-image" class="nav-link">Resize</a>
+      <a href="/blog" class="nav-link nav-link-blog">📝 Blog</a>
+    </nav>
+  </div>
+</header>
+
+<main class="tool-page">
+  <div class="container">
+    <div class="tool-page-header">
+      <div class="section-eyebrow">🗜️ Compress</div>
+      <h1>Image Compressor</h1>
+      <p>Reduce file size up to 90% with barely noticeable quality loss. 100% client-side — your images never leave your browser.</p>
+    </div>
+
+    <div class="tool-workspace">
+
+      <!-- Upload Panel -->
+      <div class="tool-panel" id="uploadPanel">
+        <div class="drop-area" id="dropArea">
+          <div style="font-size:2.5rem;margin-bottom:12px">🗜️</div>
+          <p>Drop your image here or click to browse</p>
+          <button class="btn-upload" style="margin-top:8px">Choose Image</button>
+          <div class="upload-formats" style="margin-top:10px">JPG, PNG, WebP, GIF, BMP supported</div>
+          <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp" hidden/>
+        </div>
+      </div>
+
+      <!-- Settings Panel (hidden until file loaded) -->
+      <div class="tool-panel hidden" id="settingsPanel">
+        <h2>Compression Settings</h2>
+        <div class="controls">
+          <div class="control-row">
+            <span class="control-label">Quality</span>
+            <div class="range-wrap">
+              <input type="range" id="qualityRange" min="10" max="95" value="75"/>
+              <span class="range-val" id="qualityVal">75%</span>
+            </div>
+          </div>
+          <div class="control-row">
+            <span class="control-label">Output Format</span>
+            <select class="control-select" id="outputFormat">
+              <option value="auto">Auto (same as input)</option>
+              <option value="image/jpeg">JPG (smaller files)</option>
+              <option value="image/png">PNG (lossless)</option>
+              <option value="image/webp">WebP (best compression)</option>
+            </select>
+          </div>
+        </div>
+        <div class="action-row" style="margin-top:20px">
+          <button class="btn btn-convert" id="compressBtn">🗜️ Compress Image</button>
+          <button class="btn btn-reset" id="resetBtn">Reset</button>
+        </div>
+        <div class="progress-bar hidden" id="progressBar">
+          <div class="progress-fill" id="progressFill" style="width:0%"></div>
+        </div>
+      </div>
+
+      <!-- Preview Panel -->
+      <div class="tool-panel hidden" id="previewPanel">
+        <h2>Result</h2>
+        <div class="preview-area">
+          <div class="preview-box">
+            <div class="preview-label">Original</div>
+            <img id="originalImg" src="" alt="Original"/>
+            <div class="preview-info" id="originalInfo">—</div>
+          </div>
+          <div class="preview-box">
+            <div class="preview-label">Compressed</div>
+            <img id="compressedImg" src="" alt="Compressed"/>
+            <div class="preview-info" id="compressedInfo">—</div>
+          </div>
+        </div>
+        <div class="savings-bar" id="savingsBar" style="margin-top:16px; padding:14px; background:#ecfdf5; border-radius:8px; color:#059669; font-weight:600; text-align:center;"></div>
+        <div class="action-row" style="margin-top:16px">
+          <button class="btn btn-download" id="downloadBtn">⬇️ Download</button>
+          <button class="btn btn-reset" id="compressAgainBtn">Compress Another</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Info section -->
+    <div style="max-width:800px;margin:40px auto 0;">
+      <h2 style="font-family:var(--font-display);font-size:1.4rem;margin-bottom:16px;">How does it work?</h2>
+      <p style="color:var(--text2);line-height:1.8;margin-bottom:12px;">This tool uses your browser's built-in Canvas API to re-encode images at a lower quality level. All processing happens locally on your device — no files are ever uploaded to any server. This means it's both extremely fast and 100% private.</p>
+      <p style="color:var(--text2);line-height:1.8;"><strong>Pro tip:</strong> For photos, use JPG at 70-80% quality for the best size-to-quality ratio. For images with transparency or sharp edges, use PNG. For web images, WebP gives the smallest file size.</p>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="footer-bottom">
+    <div class="container">
+      <p>© 2025 <a href="/" style="color:#a5b4fc">ImageToolsLab.com</a> — All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../js/main.js"></script>
+<script src="../js/smart-picker.js"></script>
+<script src="../js/seo-sections.js"></script>
+<script>
+  let originalFile = null;
+  let compressedBlob = null;
+
+  const dropArea = document.getElementById('dropArea');
+  const fileInput = document.getElementById('fileInput');
+  const settingsPanel = document.getElementById('settingsPanel');
+  const previewPanel = document.getElementById('previewPanel');
+  const qualityRange = document.getElementById('qualityRange');
+  const qualityVal = document.getElementById('qualityVal');
+  const outputFormat = document.getElementById('outputFormat');
+  const compressBtn = document.getElementById('compressBtn');
+  const downloadBtn = document.getElementById('downloadBtn');
+  const progressBar = document.getElementById('progressBar');
+  const progressFill = document.getElementById('progressFill');
+
+  // Setup drop area after main.js loads
+  window.addEventListener('load', () => {
+    // Smart Picker — replaces old drop area with Choose Files dropdown
+    initSmartPicker({
+      containerId: 'dropArea',
+      accept: 'image/jpeg,image/png,image/webp,image/gif,image/bmp',
+      label: 'Choose Image',
+      subLabel: 'JPG, PNG, WebP, GIF, BMP supported',
+      icon: '🗜️',
+      onFile: loadFile,
+    });
+  });
+
+  function loadFile(file) {
+    if (!file.type.startsWith('image/')) { showToast('Please upload an image file.','error'); return; }
+    originalFile = file;
+    const url = URL.createObjectURL(file);
+    document.getElementById('originalImg').src = url;
+    document.getElementById('originalInfo').textContent = `${formatBytes(file.size)} · ${file.type.split('/')[1].toUpperCase()}`;
+    settingsPanel.classList.remove('hidden');
+    previewPanel.classList.add('hidden');
+  }
+
+  qualityRange.addEventListener('input', () => {
+    qualityVal.textContent = qualityRange.value + '%';
+  });
+
+  compressBtn.addEventListener('click', async () => {
+    if (!originalFile) return;
+    compressBtn.disabled = true;
+    progressBar.classList.remove('hidden');
+    progressFill.style.width = '30%';
+
+    try {
+      const { canvas } = await fileToCanvas(originalFile);
+      progressFill.style.width = '60%';
+
+      let mime = outputFormat.value;
+      if (mime === 'auto') mime = originalFile.type === 'image/png' ? 'image/png' : 'image/jpeg';
+      if (mime === 'image/gif') mime = 'image/png'; // canvas can't encode GIF
+
+      const quality = parseInt(qualityRange.value) / 100;
+      compressedBlob = await canvasToBlob(canvas, mime, quality);
+      progressFill.style.width = '100%';
+
+      const compressedUrl = URL.createObjectURL(compressedBlob);
+      document.getElementById('compressedImg').src = compressedUrl;
+
+      const ext = mime.split('/')[1].replace('jpeg','jpg');
+      document.getElementById('compressedInfo').textContent = `${formatBytes(compressedBlob.size)} · ${ext.toUpperCase()}`;
+
+      const saved = ((1 - compressedBlob.size / originalFile.size) * 100);
+      const savingsEl = document.getElementById('savingsBar');
+      if (saved > 0) {
+        savingsEl.textContent = `✅ Saved ${saved.toFixed(1)}% — ${formatBytes(originalFile.size - compressedBlob.size)} reduction`;
+        savingsEl.style.background = '#ecfdf5'; savingsEl.style.color = '#059669';
+      } else {
+        savingsEl.textContent = `ℹ️ Output is ${formatBytes(compressedBlob.size - originalFile.size)} larger — try a lower quality or different format.`;
+        savingsEl.style.background = '#fef3c7'; savingsEl.style.color = '#92400e';
+      }
+
+      previewPanel.classList.remove('hidden');
+      showToast('Image compressed successfully!', 'success');
+    } catch (err) {
+      showToast('Compression failed: ' + err.message, 'error');
+    } finally {
+      compressBtn.disabled = false;
+      setTimeout(() => { progressBar.classList.add('hidden'); progressFill.style.width = '0%'; }, 800);
+    }
+  });
+
+  downloadBtn.addEventListener('click', () => {
+    if (!compressedBlob) return;
+    const mime = compressedBlob.type;
+    const ext = mime.split('/')[1].replace('jpeg','jpg');
+    const baseName = originalFile.name.replace(/\.[^.]+$/, '');
+    downloadBlob(compressedBlob, `${baseName}_compressed.${ext}`);
+    showToast('Download started!', 'success');
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', resetTool);
+  document.getElementById('compressAgainBtn').addEventListener('click', resetTool);
+  function resetTool() {
+    originalFile = null; compressedBlob = null;
+    fileInput.value = '';
+    settingsPanel.classList.add('hidden');
+    previewPanel.classList.add('hidden');
+  }
+</script>
+</body>
+</html>

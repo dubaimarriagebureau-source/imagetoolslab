@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Convert JPG images to PDF online free. Combine multiple images into one PDF document."/>
+  <title>JPG to PDF Converter - ImageToolsLab</title>
+  <link rel="canonical" href="https://imagetoolslab.com/pages/jpg-to-pdf.html"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg"/>
+  <!-- jsPDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+<header class="header" id="header">
+  <div class="container header-inner">
+    <a href="/" class="logo">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+        <rect width="32" height="32" rx="8" fill="#6366f1"/>
+        <path d="M6 22L11 15L15 19L20 11L26 22H6Z" fill="white" opacity="0.9"/>
+        <circle cx="23" cy="10" r="3" fill="#a5b4fc"/>
+      </svg>
+      <span class="logo-text">ImageToolsLab</span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="../index.html#tools" class="nav-link">Tools</a>
+      <a href="/image-converter" class="nav-link">Convert</a>
+      <a href="/blog" class="nav-link nav-link-blog">📝 Blog</a>
+    </nav>
+    <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="/">Home</a> › <a href="../index.html#tools">Tools</a> › JPG to PDF</div>
+    <h1>JPG to PDF Converter</h1>
+    <p>Combine one or multiple images into a single PDF document. Drag to reorder pages before converting.</p>
+  </div>
+</section>
+
+<section class="tool-section">
+  <div class="container">
+    <div class="tool-wrapper">
+      <div class="drop-area" id="dropArea">
+        <div class="drop-icon">📋</div>
+        <p class="drop-title">Drop images here or click to browse</p>
+        <p class="drop-sub">Supports JPG, PNG, WebP, GIF, BMP — add multiple images</p>
+        <input type="file" id="fileInput" accept="image/*" multiple hidden/>
+        <button class="btn-primary" onclick="document.getElementById('fileInput').click()">Choose Images</button>
+      </div>
+
+      <div class="hidden" id="controls">
+        <div class="controls-panel" style="margin-bottom:20px;">
+          <div class="control-group">
+            <label>Page Size</label>
+            <select id="pageSize">
+              <option value="a4">A4 (210 × 297 mm)</option>
+              <option value="letter">Letter (8.5 × 11 inch)</option>
+              <option value="fit">Fit to Image Size</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label>Image Fit</label>
+            <select id="imageFit">
+              <option value="fill">Fill page</option>
+              <option value="contain">Contain (keep ratio)</option>
+              <option value="original">Original size (centered)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label>Margin: <span id="marginVal">10</span>mm</label>
+            <input type="range" id="margin" min="0" max="30" value="10"/>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn-primary" id="addMoreBtn">+ Add More Images</button>
+            <button class="btn-primary" id="convertBtn">Convert to PDF</button>
+          </div>
+          <p id="statusMsg" style="margin-top:10px;color:#6366f1;font-weight:500;"></p>
+        </div>
+
+        <p style="font-size:13px;color:#94a3b8;margin-bottom:12px;">Pages in order (drag to reorder):</p>
+        <div id="imageGrid" style="display:flex;flex-wrap:wrap;gap:12px;"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.img-thumb { position:relative; width:110px; cursor:grab; }
+.img-thumb img { width:110px; height:110px; object-fit:cover; border-radius:8px; border:2px solid #e2e8f0; display:block; }
+.img-thumb .remove-btn { position:absolute; top:-6px; right:-6px; width:22px; height:22px; border-radius:50%; background:#ef4444; color:white; border:none; cursor:pointer; font-size:14px; display:flex; align-items:center; justify-content:center; font-weight:700; line-height:1; }
+.img-thumb p { font-size:11px; text-align:center; color:#64748b; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+</style>
+
+<footer class="footer">
+  <div class="footer-bottom"><div class="container"><p>© 2025 ImageToolsLab.com — <a href="/privacy">Privacy Policy</a></p></div></div>
+</footer>
+
+<script src="../js/main.js"></script>
+<script src="../js/smart-picker.js"></script>
+<script src="../js/seo-sections.js"></script>
+<script>
+const { jsPDF } = window.jspdf;
+const dropArea = document.getElementById('dropArea');
+const fileInput = document.getElementById('fileInput');
+const controlsDiv = document.getElementById('controls');
+const imageGrid = document.getElementById('imageGrid');
+const statusMsg = document.getElementById('statusMsg');
+const marginSlider = document.getElementById('margin');
+const marginVal = document.getElementById('marginVal');
+const convertBtn = document.getElementById('convertBtn');
+let imageFiles = [];
+
+marginSlider.addEventListener('input', () => marginVal.textContent = marginSlider.value);
+document.addEventListener('DOMContentLoaded', () => initSmartPicker({ containerId: 'dropArea', accept: 'image/*', label: 'Choose Image', subLabel: 'All image formats supported', icon: '📁', onFile: handleFile })); dropArea.addEventListener('dragover', e => { e.preventDefault(); dropArea.classList.add('drag-over'); });
+dropArea.addEventListener('dragleave', () => dropArea.classList.remove('drag-over'));
+dropArea.addEventListener('drop', e => { e.preventDefault(); dropArea.classList.remove('drag-over'); addImages(e.dataTransfer.files); });
+fileInput.addEventListener('change', () => addImages(fileInput.files));
+document.getElementById('addMoreBtn').addEventListener('click', () => fileInput.click());
+
+function addImages(files) {
+  const valid = Array.from(files).filter(f => f.type.startsWith('image/'));
+  imageFiles = [...imageFiles, ...valid];
+  renderGrid();
+  controlsDiv.classList.remove('hidden');
+  dropArea.classList.add('hidden');
+}
+
+function renderGrid() {
+  imageGrid.innerHTML = '';
+  imageFiles.forEach((file, i) => {
+    const div = document.createElement('div'); div.className = 'img-thumb'; div.draggable = true;
+    div.dataset.index = i;
+    const img = document.createElement('img'); img.alt = file.name;
+    const reader = new FileReader();
+    reader.onload = e => img.src = e.target.result;
+    reader.readAsDataURL(file);
+    const removeBtn = document.createElement('button'); removeBtn.className = 'remove-btn'; removeBtn.textContent = '×';
+    removeBtn.onclick = () => { imageFiles.splice(i, 1); renderGrid(); if (imageFiles.length === 0) { controlsDiv.classList.add('hidden'); dropArea.classList.remove('hidden'); } };
+    const label = document.createElement('p'); label.textContent = file.name;
+    div.appendChild(img); div.appendChild(removeBtn); div.appendChild(label);
+    imageGrid.appendChild(div);
+  });
+}
+
+convertBtn.addEventListener('click', async () => {
+  if (imageFiles.length === 0) return alert('Please add at least one image.');
+  convertBtn.disabled = true;
+  statusMsg.textContent = 'Creating PDF...';
+  const pageSize = document.getElementById('pageSize').value;
+  const fitMode = document.getElementById('imageFit').value;
+  const margin = parseInt(marginSlider.value);
+
+  const pdf = new jsPDF({ unit: 'mm', format: pageSize === 'fit' ? 'a4' : pageSize });
+
+  for (let i = 0; i < imageFiles.length; i++) {
+    statusMsg.textContent = `Processing image ${i+1} of ${imageFiles.length}...`;
+    const dataUrl = await fileToDataUrl(imageFiles[i]);
+    if (i > 0) pdf.addPage(pageSize === 'fit' ? 'a4' : pageSize);
+    const pW = pdf.internal.pageSize.getWidth();
+    const pH = pdf.internal.pageSize.getHeight();
+    const usableW = pW - margin * 2;
+    const usableH = pH - margin * 2;
+
+    // Get image dimensions
+    const dims = await getImgDimensions(dataUrl);
+    let imgW = usableW, imgH = usableH;
+    if (fitMode === 'contain') {
+      const ratio = Math.min(usableW / dims.w, usableH / dims.h);
+      imgW = dims.w * ratio; imgH = dims.h * ratio;
+    } else if (fitMode === 'original') {
+      imgW = dims.w * 0.264583; imgH = dims.h * 0.264583; // px to mm at 96dpi
+      imgW = Math.min(imgW, usableW); imgH = Math.min(imgH, usableH);
+    }
+    const x = margin + (usableW - imgW) / 2;
+    const y = margin + (usableH - imgH) / 2;
+    const fmt = imageFiles[i].type === 'image/png' ? 'PNG' : 'JPEG';
+    pdf.addImage(dataUrl, fmt, x, y, imgW, imgH);
+  }
+  pdf.save('images_converted.pdf');
+  statusMsg.textContent = '✅ PDF downloaded!';
+  convertBtn.disabled = false;
+});
+
+function fileToDataUrl(file) {
+  return new Promise(res => { const r=new FileReader(); r.onload=e=>res(e.target.result); r.readAsDataURL(file); });
+}
+function getImgDimensions(src) {
+  return new Promise(res => { const img=new Image(); img.onload=()=>res({w:img.width,h:img.height}); img.src=src; });
+}
+</script>
+</body>
+</html>

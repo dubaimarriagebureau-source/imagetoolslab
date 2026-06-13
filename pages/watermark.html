@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Add text or image watermark to photos online free. Customise position, opacity, font size."/>
+  <title>Add Watermark to Image - ImageToolsLab</title>
+  <link rel="canonical" href="https://imagetoolslab.com/pages/watermark.html"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg"/>
+</head>
+<body>
+<header class="header" id="header">
+  <div class="container header-inner">
+    <a href="/" class="logo">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+        <rect width="32" height="32" rx="8" fill="#6366f1"/>
+        <path d="M6 22L11 15L15 19L20 11L26 22H6Z" fill="white" opacity="0.9"/>
+        <circle cx="23" cy="10" r="3" fill="#a5b4fc"/>
+      </svg>
+      <span class="logo-text">ImageToolsLab</span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="../index.html#tools" class="nav-link">Tools</a>
+      <a href="/compress-image" class="nav-link">Compress</a>
+      <a href="/blog" class="nav-link nav-link-blog">📝 Blog</a>
+    </nav>
+    <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="/">Home</a> › <a href="../index.html#tools">Tools</a> › Add Watermark</div>
+    <h1>Add Watermark</h1>
+    <p>Add custom text watermark to your images. Control position, font size, opacity and colour.</p>
+  </div>
+</section>
+
+<section class="tool-section">
+  <div class="container">
+    <div class="tool-wrapper">
+      <div class="drop-area" id="dropArea">
+        <div class="drop-icon">🔏</div>
+        <p class="drop-title">Drop your image here or click to browse</p>
+        <p class="drop-sub">Supports JPG, PNG, WebP, GIF, BMP</p>
+        <input type="file" id="fileInput" accept="image/*" hidden/>
+        <button class="btn-primary" onclick="document.getElementById('fileInput').click()">Choose Image</button>
+      </div>
+
+      <div class="tool-controls hidden" id="controls">
+        <div class="preview-area" style="display:block;">
+          <p class="preview-label">Preview</p>
+          <canvas id="canvas" style="max-width:100%;border-radius:10px;border:1px solid #e2e8f0;"></canvas>
+        </div>
+        <div class="controls-panel" style="margin-top:20px;">
+          <div class="control-group">
+            <label>Watermark Text</label>
+            <input type="text" id="wmText" value="© ImageToolsLab" style="width:100%;padding:8px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:14px;"/>
+          </div>
+          <div class="control-group">
+            <label>Position</label>
+            <select id="wmPosition">
+              <option value="bottom-right">Bottom Right</option>
+              <option value="bottom-left">Bottom Left</option>
+              <option value="top-right">Top Right</option>
+              <option value="top-left">Top Left</option>
+              <option value="center">Center</option>
+              <option value="tile">Tile (repeat)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label>Font Size: <span id="fontSizeVal">36</span>px</label>
+            <input type="range" id="fontSize" min="10" max="200" value="36"/>
+          </div>
+          <div class="control-group">
+            <label>Opacity: <span id="opacityVal">50</span>%</label>
+            <input type="range" id="opacity" min="5" max="100" value="50"/>
+          </div>
+          <div class="control-group">
+            <label>Text Colour</label>
+            <input type="color" id="wmColor" value="#ffffff" style="height:36px;padding:2px;border-radius:6px;border:1px solid #e2e8f0;cursor:pointer;"/>
+          </div>
+          <button class="btn-primary" id="applyBtn">Apply Watermark</button>
+          <button class="btn-secondary hidden" id="downloadBtn">⬇ Download Image</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-bottom"><div class="container"><p>© 2025 ImageToolsLab.com — <a href="/privacy">Privacy Policy</a></p></div></div>
+</footer>
+
+<script src="../js/main.js"></script>
+<script src="../js/smart-picker.js"></script>
+<script src="../js/seo-sections.js"></script>
+<script>
+const dropArea = document.getElementById('dropArea');
+const fileInput = document.getElementById('fileInput');
+const controls = document.getElementById('controls');
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const applyBtn = document.getElementById('applyBtn');
+const downloadBtn = document.getElementById('downloadBtn');
+let img = null; let currentFile = null;
+
+['fontSize','opacity'].forEach(id => {
+  document.getElementById(id).addEventListener('input', function() {
+    document.getElementById(id+'Val').textContent = this.value;
+  });
+});
+['wmText','wmPosition','fontSize','opacity','wmColor'].forEach(id => {
+  document.getElementById(id).addEventListener('input', () => { if(img) drawWatermark(); });
+});
+
+document.addEventListener('DOMContentLoaded', () => initSmartPicker({ containerId: 'dropArea', accept: 'image/*', label: 'Choose Image', subLabel: 'All image formats supported', icon: '📁', onFile: handleFile })); dropArea.addEventListener('dragover', e => { e.preventDefault(); dropArea.classList.add('drag-over'); });
+dropArea.addEventListener('dragleave', () => dropArea.classList.remove('drag-over'));
+dropArea.addEventListener('drop', e => { e.preventDefault(); dropArea.classList.remove('drag-over'); handleFile(e.dataTransfer.files[0]); });
+fileInput.addEventListener('change', () => handleFile(fileInput.files[0]));
+
+function handleFile(file) {
+  if (!file || !file.type.startsWith('image/')) return alert('Please select an image.');
+  currentFile = file;
+  const reader = new FileReader();
+  reader.onload = e => {
+    img = new Image();
+    img.onload = () => { canvas.width = img.width; canvas.height = img.height; drawWatermark(); controls.classList.remove('hidden'); dropArea.classList.add('hidden'); };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function drawWatermark() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.drawImage(img,0,0);
+  const text = document.getElementById('wmText').value;
+  const pos = document.getElementById('wmPosition').value;
+  const fontSize = parseInt(document.getElementById('fontSize').value);
+  const opacity = document.getElementById('opacity').value / 100;
+  const color = document.getElementById('wmColor').value;
+  ctx.globalAlpha = opacity;
+  ctx.font = `bold ${fontSize}px Inter, Arial, sans-serif`;
+  ctx.fillStyle = color;
+  ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+  ctx.lineWidth = fontSize / 20;
+  const pad = 20;
+  const tw = ctx.measureText(text).width;
+  const th = fontSize;
+
+  if (pos === 'tile') {
+    for (let y = pad; y < canvas.height; y += th * 3) {
+      for (let x = pad; x < canvas.width; x += tw + 40) {
+        ctx.strokeText(text, x, y + th);
+        ctx.fillText(text, x, y + th);
+      }
+    }
+  } else {
+    let x, y;
+    if (pos === 'bottom-right') { x = canvas.width - tw - pad; y = canvas.height - pad; }
+    else if (pos === 'bottom-left') { x = pad; y = canvas.height - pad; }
+    else if (pos === 'top-right') { x = canvas.width - tw - pad; y = th + pad; }
+    else if (pos === 'top-left') { x = pad; y = th + pad; }
+    else { x = (canvas.width - tw) / 2; y = (canvas.height + th) / 2; }
+    ctx.strokeText(text, x, y);
+    ctx.fillText(text, x, y);
+  }
+  ctx.globalAlpha = 1;
+}
+
+applyBtn.addEventListener('click', () => {
+  if (!img) return;
+  drawWatermark();
+  downloadBtn.classList.remove('hidden');
+  downloadBtn.onclick = () => {
+    const mime = currentFile.type === 'image/png' ? 'image/png' : 'image/jpeg';
+    canvas.toBlob(blob => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = currentFile.name.replace(/\.[^.]+$/, '') + '_watermarked.' + (mime === 'image/png' ? 'png' : 'jpg');
+      a.click();
+    }, mime, 0.92);
+  };
+});
+</script>
+</body>
+</html>

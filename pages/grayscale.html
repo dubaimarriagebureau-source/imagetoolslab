@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Grayscale Image — ImageToolsLab</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/style.css"/>
+</head>
+<body>
+<header class="header" id="header">
+  <div class="container header-inner">
+    <a href="/" class="logo">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="#6366f1"/><path d="M6 22L11 15L15 19L20 11L26 22H6Z" fill="white" opacity="0.9"/><circle cx="23" cy="10" r="3" fill="#a5b4fc"/></svg>
+      <span class="logo-text">ImageToolsLab</span>
+    </a>
+    <nav class="nav"><a href="/" class="nav-link">← All Tools</a>  <a href="/blog" class="nav-link nav-link-blog">📝 Blog</a>
+    </nav>
+  </div>
+</header>
+<main class="tool-page"><div class="container">
+  <div class="tool-page-header">
+    <div class="section-eyebrow">⬛ Edit</div>
+    <h1>Grayscale Converter</h1>
+    <p>Convert color photos to black &amp; white instantly. Choose from luminance, average, or desaturate algorithms.</p>
+  </div>
+  <div class="tool-workspace">
+    <div class="tool-panel">
+      <div class="drop-area" id="dropArea">
+        <div style="font-size:2.5rem;margin-bottom:12px">⬛</div>
+        <p>Drop your image here</p>
+        <button class="btn-upload" style="margin-top:8px">Choose Image</button>
+        <input type="file" id="fileInput" accept="image/*" hidden/>
+      </div>
+    </div>
+    <div class="tool-panel hidden" id="settingsPanel">
+      <h2>Grayscale Settings</h2>
+      <div class="controls">
+        <div class="control-row">
+          <span class="control-label">Method</span>
+          <select class="control-select" id="method">
+            <option value="luminance">Luminance (Natural, recommended)</option>
+            <option value="average">Average (Flat tone)</option>
+            <option value="desaturate">Desaturate (Max+Min/2)</option>
+          </select>
+        </div>
+      </div>
+      <div class="action-row" style="margin-top:20px">
+        <button class="btn btn-convert" id="applyBtn">⬛ Convert to Grayscale</button>
+        <button class="btn btn-reset" id="resetBtn">Reset</button>
+      </div>
+    </div>
+    <div class="tool-panel hidden" id="resultPanel">
+      <h2>Result</h2>
+      <div class="preview-area">
+        <div class="preview-box"><div class="preview-label">Original</div><img id="origImg" src="" alt=""/></div>
+        <div class="preview-box"><div class="preview-label">Grayscale</div><img id="grayImg" src="" alt=""/></div>
+      </div>
+      <div class="action-row" style="margin-top:16px">
+        <button class="btn btn-download" id="dlBtn">⬇️ Download</button>
+        <button class="btn btn-reset" id="resetBtn2">New Image</button>
+      </div>
+    </div>
+  </div>
+</div></main>
+<footer class="footer"><div class="footer-bottom"><div class="container"><p>© 2025 <a href="/" style="color:#a5b4fc">ImageToolsLab.com</a></p></div></div></footer>
+<script src="../js/main.js"></script>
+<script src="../js/smart-picker.js"></script>
+<script src="../js/seo-sections.js"></script>
+<script>
+  let origFile=null,outBlob=null;
+  window.addEventListener('load',()=>{
+    initSmartPicker({ containerId: 'dropArea', accept: 'image/*', label: 'Choose Image', subLabel: 'Any image format supported', icon: '⬛', onFile: (file) => {
+      if(!file.type.startsWith('image/')){showToast('Please upload an image.','error');return;}
+      origFile=file;
+      document.getElementById('origImg').src=URL.createObjectURL(file);
+      document.getElementById('settingsPanel').classList.remove('hidden');
+      document.getElementById('resultPanel').classList.add('hidden');
+    });
+  });
+  document.getElementById('applyBtn').addEventListener('click',async()=>{
+    if(!origFile)return;
+    const {canvas}=await fileToCanvas(origFile);
+    const ctx=canvas.getContext('2d');
+    const data=ctx.getImageData(0,0,canvas.width,canvas.height);
+    const d=data.data;
+    const method=document.getElementById('method').value;
+    for(let i=0;i<d.length;i+=4){
+      let g;
+      if(method==='luminance') g=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
+      else if(method==='average') g=(d[i]+d[i+1]+d[i+2])/3;
+      else g=(Math.max(d[i],d[i+1],d[i+2])+Math.min(d[i],d[i+1],d[i+2]))/2;
+      d[i]=d[i+1]=d[i+2]=g;
+    }
+    ctx.putImageData(data,0,0);
+    outBlob=await canvasToBlob(canvas,origFile.type||'image/png',0.95);
+    document.getElementById('grayImg').src=URL.createObjectURL(outBlob);
+    document.getElementById('resultPanel').classList.remove('hidden');
+    showToast('Converted to grayscale!','success');
+  });
+  document.getElementById('dlBtn').addEventListener('click',()=>{
+    if(!outBlob||!origFile)return;
+    const ext=(origFile.type||'image/png').split('/')[1].replace('jpeg','jpg');
+    downloadBlob(outBlob,origFile.name.replace(/\.[^.]+$/,'')+`_grayscale.${ext}`);
+    showToast('Download started!','success');
+  });
+  [document.getElementById('resetBtn'),document.getElementById('resetBtn2')].forEach(b=>b.addEventListener('click',()=>{
+    origFile=null;outBlob=null;document.getElementById('fileInput').value='';
+    document.getElementById('settingsPanel').classList.add('hidden');
+    document.getElementById('resultPanel').classList.add('hidden');
+  }));
+</script>
+</body>
+</html>

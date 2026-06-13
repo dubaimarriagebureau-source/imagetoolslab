@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Convert images between JPG, PNG, WebP, BMP, GIF formats online for free. No upload, browser-based."/>
+  <title>Image Converter — ImageToolsLab</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/style.css"/>
+</head>
+<body>
+
+<header class="header" id="header">
+  <div class="container header-inner">
+    <a href="/" class="logo">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+        <rect width="32" height="32" rx="8" fill="#6366f1"/>
+        <path d="M6 22L11 15L15 19L20 11L26 22H6Z" fill="white" opacity="0.9"/>
+        <circle cx="23" cy="10" r="3" fill="#a5b4fc"/>
+      </svg>
+      <span class="logo-text">ImageToolsLab</span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="/" class="nav-link">← All Tools</a>
+      <a href="/compress-image" class="nav-link">Compress</a>
+      <a href="/resize-image" class="nav-link">Resize</a>
+      <a href="/blog" class="nav-link nav-link-blog">📝 Blog</a>
+    </nav>
+  </div>
+</header>
+
+<main class="tool-page">
+  <div class="container">
+    <div class="tool-page-header">
+      <div class="section-eyebrow">🔄 Convert</div>
+      <h1>Image Converter</h1>
+      <p>Convert images between JPG, PNG, WebP, BMP and GIF instantly in your browser — no uploads, totally private.</p>
+    </div>
+
+    <div class="tool-workspace">
+
+      <!-- Format Selector (quick shortcuts) -->
+      <div class="tool-panel">
+        <h2 style="margin-bottom:12px">Quick Convert</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          <a href="/jpg-to-png" class="quick-tool">JPG → PNG</a>
+          <a href="/png-to-jpg" class="quick-tool">PNG → JPG</a>
+          <a href="/webp-converter" class="quick-tool">→ WebP</a>
+          <a href="/heic-to-jpg" class="quick-tool">HEIC → JPG</a>
+          <a href="/svg-to-png" class="quick-tool">SVG → PNG</a>
+        </div>
+      </div>
+
+      <!-- Upload Panel -->
+      <div class="tool-panel" id="uploadPanel">
+        <div class="drop-area" id="dropArea">
+          <div style="font-size:2.5rem;margin-bottom:12px">🔄</div>
+          <p>Drop your image here or click to browse</p>
+          <button class="btn-upload" style="margin-top:8px">Choose Image</button>
+          <div class="upload-formats" style="margin-top:10px">JPG, PNG, WebP, GIF, BMP, SVG supported</div>
+          <input type="file" id="fileInput" accept="image/*" hidden/>
+        </div>
+      </div>
+
+      <!-- Settings Panel -->
+      <div class="tool-panel hidden" id="settingsPanel">
+        <h2>Conversion Settings</h2>
+        <div class="controls">
+          <div class="control-row">
+            <span class="control-label">Convert to</span>
+            <select class="control-select" id="outputFormat">
+              <option value="image/jpeg">JPG</option>
+              <option value="image/png">PNG</option>
+              <option value="image/webp">WebP</option>
+              <option value="image/bmp">BMP</option>
+              <option value="image/gif">GIF (via PNG)</option>
+            </select>
+          </div>
+          <div class="control-row" id="qualityRow">
+            <span class="control-label">Quality</span>
+            <div class="range-wrap">
+              <input type="range" id="qualityRange" min="10" max="100" value="90"/>
+              <span class="range-val" id="qualityVal">90%</span>
+            </div>
+          </div>
+          <div class="control-row" id="bgRow">
+            <span class="control-label">BG Color</span>
+            <input type="color" id="bgColor" value="#ffffff" style="width:48px;height:34px;padding:2px;border:1px solid var(--border);border-radius:6px;cursor:pointer;"/>
+            <span style="font-size:0.82rem;color:var(--text3);margin-left:8px;">Used when converting transparent PNG to JPG</span>
+          </div>
+        </div>
+        <div class="action-row" style="margin-top:20px">
+          <button class="btn btn-convert" id="convertBtn">🔄 Convert Image</button>
+          <button class="btn btn-reset" id="resetBtn">Reset</button>
+        </div>
+        <div class="progress-bar hidden" id="progressBar">
+          <div class="progress-fill" id="progressFill" style="width:0%"></div>
+        </div>
+      </div>
+
+      <!-- Preview Panel -->
+      <div class="tool-panel hidden" id="previewPanel">
+        <h2>Converted Image</h2>
+        <div class="preview-area">
+          <div class="preview-box">
+            <div class="preview-label">Original</div>
+            <img id="originalImg" src="" alt="Original"/>
+            <div class="preview-info" id="originalInfo">—</div>
+          </div>
+          <div class="preview-box">
+            <div class="preview-label">Converted</div>
+            <img id="convertedImg" src="" alt="Converted"/>
+            <div class="preview-info" id="convertedInfo">—</div>
+          </div>
+        </div>
+        <div class="action-row" style="margin-top:16px">
+          <button class="btn btn-download" id="downloadBtn">⬇️ Download</button>
+          <button class="btn btn-reset" id="convertAgainBtn">Convert Another</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="footer-bottom">
+    <div class="container">
+      <p>© 2025 <a href="/" style="color:#a5b4fc">ImageToolsLab.com</a> — All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../js/main.js"></script>
+<script src="../js/smart-picker.js"></script>
+<script src="../js/seo-sections.js"></script>
+<script>
+  let originalFile = null;
+  let convertedBlob = null;
+
+  window.addEventListener('load', () => {
+    initSmartPicker({ containerId: 'dropArea', accept: 'image/*', label: 'Choose Image', subLabel: 'JPG, PNG, WebP, GIF, BMP, SVG supported', icon: '🔄', onFile: loadFile });
+  });
+
+  const qualityRange = document.getElementById('qualityRange');
+  const qualityVal = document.getElementById('qualityVal');
+  const outputFormat = document.getElementById('outputFormat');
+
+  qualityRange.addEventListener('input', () => { qualityVal.textContent = qualityRange.value + '%'; });
+
+  // Show/hide quality based on format
+  outputFormat.addEventListener('change', () => {
+    const noloss = ['image/png', 'image/bmp', 'image/gif'];
+    document.getElementById('qualityRow').style.display = noloss.includes(outputFormat.value) ? 'none' : '';
+  });
+
+  function loadFile(file) {
+    if (!file.type.startsWith('image/')) { showToast('Please upload an image file.','error'); return; }
+    originalFile = file;
+    const url = URL.createObjectURL(file);
+    document.getElementById('originalImg').src = url;
+    document.getElementById('originalInfo').textContent = `${formatBytes(file.size)} · ${file.name.split('.').pop().toUpperCase()}`;
+    document.getElementById('settingsPanel').classList.remove('hidden');
+    document.getElementById('previewPanel').classList.add('hidden');
+  }
+
+  document.getElementById('convertBtn').addEventListener('click', async () => {
+    if (!originalFile) return;
+    const btn = document.getElementById('convertBtn');
+    btn.disabled = true;
+    const progBar = document.getElementById('progressBar');
+    const progFill = document.getElementById('progressFill');
+    progBar.classList.remove('hidden');
+    progFill.style.width = '30%';
+
+    try {
+      const img = new Image();
+      const url = URL.createObjectURL(originalFile);
+      await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+      progFill.style.width = '60%';
+
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
+      const ctx = canvas.getContext('2d');
+
+      const mime = outputFormat.value;
+      // Fill background for JPG/BMP conversions (handles transparent PNGs)
+      if (mime === 'image/jpeg' || mime === 'image/bmp') {
+        ctx.fillStyle = document.getElementById('bgColor').value;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+      ctx.drawImage(img, 0, 0);
+      URL.revokeObjectURL(url);
+
+      const quality = parseInt(qualityRange.value) / 100;
+      convertedBlob = await canvasToBlob(canvas, mime, quality);
+      progFill.style.width = '100%';
+
+      const convUrl = URL.createObjectURL(convertedBlob);
+      document.getElementById('convertedImg').src = convUrl;
+      const ext = mime.split('/')[1].replace('jpeg','jpg');
+      document.getElementById('convertedInfo').textContent = `${formatBytes(convertedBlob.size)} · ${ext.toUpperCase()}`;
+      document.getElementById('previewPanel').classList.remove('hidden');
+      showToast('Image converted!', 'success');
+    } catch(err) {
+      showToast('Conversion failed: ' + err.message, 'error');
+    } finally {
+      btn.disabled = false;
+      setTimeout(() => { progBar.classList.add('hidden'); progFill.style.width = '0%'; }, 800);
+    }
+  });
+
+  document.getElementById('downloadBtn').addEventListener('click', () => {
+    if (!convertedBlob) return;
+    const ext = convertedBlob.type.split('/')[1].replace('jpeg','jpg');
+    const base = originalFile.name.replace(/\.[^.]+$/, '');
+    downloadBlob(convertedBlob, `${base}_converted.${ext}`);
+    showToast('Download started!', 'success');
+  });
+
+  [document.getElementById('resetBtn'), document.getElementById('convertAgainBtn')].forEach(btn => {
+    btn.addEventListener('click', () => {
+      originalFile = null; convertedBlob = null;
+      document.getElementById('fileInput').value = '';
+      document.getElementById('settingsPanel').classList.add('hidden');
+      document.getElementById('previewPanel').classList.add('hidden');
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Rotate and flip images online free. 90°, 180°, 270° rotation, horizontal and vertical flip."/>
+  <title>Rotate & Flip Image — ImageToolsLab</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/style.css"/>
+</head>
+<body>
+
+<header class="header" id="header">
+  <div class="container header-inner">
+    <a href="/" class="logo">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+        <rect width="32" height="32" rx="8" fill="#6366f1"/>
+        <path d="M6 22L11 15L15 19L20 11L26 22H6Z" fill="white" opacity="0.9"/>
+        <circle cx="23" cy="10" r="3" fill="#a5b4fc"/>
+      </svg>
+      <span class="logo-text">ImageToolsLab</span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="/" class="nav-link">← All Tools</a>
+      <a href="/compress-image" class="nav-link">Compress</a>
+      <a href="/crop-image" class="nav-link">Crop</a>
+      <a href="/blog" class="nav-link nav-link-blog">📝 Blog</a>
+    </nav>
+  </div>
+</header>
+
+<main class="tool-page">
+  <div class="container">
+    <div class="tool-page-header">
+      <div class="section-eyebrow">🔃 Rotate</div>
+      <h1>Rotate &amp; Flip Image</h1>
+      <p>Rotate images 90°, 180°, 270° and flip horizontally or vertically. Browser-based, instant results.</p>
+    </div>
+
+    <div class="tool-workspace">
+      <div class="tool-panel" id="uploadPanel">
+        <div class="drop-area" id="dropArea">
+          <div style="font-size:2.5rem;margin-bottom:12px">🔃</div>
+          <p>Drop your image here or click to browse</p>
+          <button class="btn-upload" style="margin-top:8px">Choose Image</button>
+          <input type="file" id="fileInput" accept="image/*" hidden/>
+        </div>
+      </div>
+
+      <div class="tool-panel hidden" id="editPanel">
+        <h2>Transform Options</h2>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px">
+          <button class="btn btn-convert" id="rotCCW">↺ Rotate 90° Left</button>
+          <button class="btn btn-convert" id="rotCW">↻ Rotate 90° Right</button>
+          <button class="btn btn-convert" id="rot180">↕ Rotate 180°</button>
+          <button class="btn btn-convert" id="flipH">⟺ Flip Horizontal</button>
+          <button class="btn btn-convert" id="flipV">⇅ Flip Vertical</button>
+          <button class="btn btn-reset" id="resetTransform">↩ Reset All</button>
+        </div>
+
+        <div id="previewWrap" style="text-align:center;background:#f8fafc;border-radius:8px;padding:16px;margin-bottom:16px;">
+          <img id="previewImg" src="" alt="Preview" style="max-width:100%;max-height:400px;transition:transform 0.3s;"/>
+        </div>
+        <div id="transformStatus" style="text-align:center;font-size:0.85rem;color:var(--text2);margin-bottom:16px;">No transforms applied</div>
+
+        <div class="action-row" style="justify-content:center">
+          <button class="btn btn-download" id="downloadBtn">⬇️ Download Result</button>
+          <button class="btn btn-reset" id="rotateAgainBtn">New Image</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="footer-bottom">
+    <div class="container">
+      <p>© 2025 <a href="/" style="color:#a5b4fc">ImageToolsLab.com</a> — All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../js/main.js"></script>
+<script src="../js/smart-picker.js"></script>
+<script src="../js/seo-sections.js"></script>
+<script>
+  let originalFile = null;
+  let currentAngle = 0;
+  let flipX = 1, flipY = 1;
+  let cachedImg = null;
+
+  window.addEventListener('load', () => {
+    initSmartPicker({ containerId: 'dropArea', accept: 'image/*', label: 'Choose Image', subLabel: 'Any image format supported', icon: '🔃', onFile: loadFile });
+  });
+
+  function loadFile(file) {
+    if (!file.type.startsWith('image/')) { showToast('Please upload an image file.', 'error'); return; }
+    originalFile = file;
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      cachedImg = img;
+      document.getElementById('previewImg').src = url;
+      document.getElementById('editPanel').classList.remove('hidden');
+      resetState();
+    };
+    img.src = url;
+  }
+
+  function resetState() { currentAngle = 0; flipX = 1; flipY = 1; updatePreview(); }
+  function updatePreview() {
+    const el = document.getElementById('previewImg');
+    el.style.transform = `rotate(${currentAngle}deg) scaleX(${flipX}) scaleY(${flipY})`;
+    const transforms = [];
+    if (currentAngle) transforms.push(`Rotated ${currentAngle}°`);
+    if (flipX === -1) transforms.push('Flipped Horizontal');
+    if (flipY === -1) transforms.push('Flipped Vertical');
+    document.getElementById('transformStatus').textContent = transforms.length ? transforms.join(' · ') : 'No transforms applied';
+  }
+
+  document.getElementById('rotCCW').addEventListener('click', () => { currentAngle = ((currentAngle - 90) % 360 + 360) % 360; updatePreview(); });
+  document.getElementById('rotCW').addEventListener('click', () => { currentAngle = (currentAngle + 90) % 360; updatePreview(); });
+  document.getElementById('rot180').addEventListener('click', () => { currentAngle = (currentAngle + 180) % 360; updatePreview(); });
+  document.getElementById('flipH').addEventListener('click', () => { flipX *= -1; updatePreview(); });
+  document.getElementById('flipV').addEventListener('click', () => { flipY *= -1; updatePreview(); });
+  document.getElementById('resetTransform').addEventListener('click', resetState);
+
+  document.getElementById('downloadBtn').addEventListener('click', async () => {
+    if (!originalFile || !cachedImg) return;
+    const angle = currentAngle;
+    const rad = angle * Math.PI / 180;
+    const sw = cachedImg.naturalWidth, sh = cachedImg.naturalHeight;
+    // Calculate output canvas size after rotation
+    const cos = Math.abs(Math.cos(rad)), sin = Math.abs(Math.sin(rad));
+    const outW = Math.round(sw * cos + sh * sin);
+    const outH = Math.round(sw * sin + sh * cos);
+
+    const canvas = document.createElement('canvas');
+    canvas.width = outW; canvas.height = outH;
+    const ctx = canvas.getContext('2d');
+    ctx.translate(outW / 2, outH / 2);
+    ctx.rotate(rad);
+    ctx.scale(flipX, flipY);
+    ctx.drawImage(cachedImg, -sw / 2, -sh / 2);
+
+    const blob = await canvasToBlob(canvas, originalFile.type || 'image/jpeg', 0.95);
+    const ext = (originalFile.type || 'image/jpeg').split('/')[1].replace('jpeg','jpg');
+    const base = originalFile.name.replace(/\.[^.]+$/, '');
+    downloadBlob(blob, `${base}_rotated.${ext}`);
+    showToast('Download started!', 'success');
+  });
+
+  function reset() {
+    originalFile = null; cachedImg = null;
+    document.getElementById('fileInput').value = '';
+    document.getElementById('editPanel').classList.add('hidden');
+  }
+  document.getElementById('rotateAgainBtn').addEventListener('click', reset);
+</script>
+</body>
+</html>

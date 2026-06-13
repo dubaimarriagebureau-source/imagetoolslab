@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>JPG to PNG — ImageToolsLab</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/style.css"/>
+</head>
+<body>
+<header class="header" id="header">
+  <div class="container header-inner">
+    <a href="/" class="logo">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+        <rect width="32" height="32" rx="8" fill="#6366f1"/>
+        <path d="M6 22L11 15L15 19L20 11L26 22H6Z" fill="white" opacity="0.9"/>
+        <circle cx="23" cy="10" r="3" fill="#a5b4fc"/>
+      </svg>
+      <span class="logo-text">ImageToolsLab</span>
+    </a>
+    <nav class="nav"><a href="/" class="nav-link">← All Tools</a><a href="/image-converter" class="nav-link">All Converters</a>  <a href="/blog" class="nav-link nav-link-blog">📝 Blog</a>
+    </nav>
+  </div>
+</header>
+<main class="tool-page">
+  <div class="container">
+    <div class="tool-page-header">
+      <div class="section-eyebrow">🖼️ Convert</div>
+      <h1>JPG to PNG Converter</h1>
+      <p>Convert JPG images to PNG format with transparency support. 100% browser-based, free, no upload.</p>
+    </div>
+    <div class="tool-workspace">
+      <div class="tool-panel">
+        <div class="drop-area" id="dropArea">
+          <div style="font-size:2.5rem;margin-bottom:12px">🖼️</div>
+          <p>Drop your JPG here or click to browse</p>
+          <button class="btn-upload" style="margin-top:8px">Choose JPG</button>
+          <div class="upload-formats" style="margin-top:10px">JPG / JPEG files supported</div>
+          <input type="file" id="fileInput" accept="image/jpeg,image/jpg" hidden/>
+        </div>
+      </div>
+      <div class="tool-panel hidden" id="resultPanel">
+        <h2>Result</h2>
+        <div class="preview-area">
+          <div class="preview-box"><div class="preview-label">Original JPG</div><img id="origImg" src="" alt=""/><div class="preview-info" id="origInfo">—</div></div>
+          <div class="preview-box"><div class="preview-label">Converted PNG</div><img id="convImg" src="" alt=""/><div class="preview-info" id="convInfo">—</div></div>
+        </div>
+        <div class="action-row" style="margin-top:16px">
+          <button class="btn btn-download" id="dlBtn">⬇️ Download PNG</button>
+          <button class="btn btn-reset" id="resetBtn">Convert Another</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+<footer class="footer"><div class="footer-bottom"><div class="container"><p>© 2025 <a href="/" style="color:#a5b4fc">ImageToolsLab.com</a></p></div></div></footer>
+<script src="../js/main.js"></script>
+<script src="../js/smart-picker.js"></script>
+<script src="../js/seo-sections.js"></script>
+<script>
+  let origFile = null, outBlob = null;
+  window.addEventListener('load', () => {
+    initSmartPicker({ containerId: 'dropArea', accept: 'image/jpeg,image/jpg', label: 'Choose JPG', subLabel: 'JPG / JPEG files supported', icon: '🖼️', onFile: async (file) => {
+      if (!file.type.match(/jpeg|jpg/)) { showToast('Please upload a JPG file.','error'); return; }
+      origFile = file;
+      const { canvas } = await fileToCanvas(file);
+      outBlob = await canvasToBlob(canvas, 'image/png');
+      document.getElementById('origImg').src = URL.createObjectURL(file);
+      document.getElementById('origInfo').textContent = formatBytes(file.size) + ' · JPG';
+      document.getElementById('convImg').src = URL.createObjectURL(outBlob);
+      document.getElementById('convInfo').textContent = formatBytes(outBlob.size) + ' · PNG';
+      document.getElementById('resultPanel').classList.remove('hidden');
+      showToast('Converted to PNG!', 'success');
+    });
+  });
+  document.getElementById('dlBtn').addEventListener('click', () => {
+    if (!outBlob || !origFile) return;
+    downloadBlob(outBlob, origFile.name.replace(/\.[^.]+$/,'')+'.png');
+    showToast('Download started!','success');
+  });
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    origFile=null;outBlob=null;
+    document.getElementById('fileInput').value='';
+    document.getElementById('resultPanel').classList.add('hidden');
+  });
+</script>
+</body>
+</html>

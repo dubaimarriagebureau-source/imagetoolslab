@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Crop images online free. Free-hand crop or set exact aspect ratios. Browser-based, no upload needed."/>
+  <title>Crop Image — ImageToolsLab</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <style>
+    .crop-container { position:relative; display:inline-block; max-width:100%; user-select:none; }
+    .crop-container img { display:block; max-width:100%; max-height:500px; }
+    .crop-overlay {
+      position:absolute; top:0; left:0; right:0; bottom:0;
+      background:rgba(0,0,0,0.5);
+      pointer-events:none;
+    }
+    .crop-box {
+      position:absolute; border:2px solid #6366f1; cursor:crosshair;
+      box-shadow: 0 0 0 9999px rgba(0,0,0,0.5);
+    }
+    .crop-handle {
+      position:absolute; width:10px; height:10px;
+      background:#6366f1; border:1px solid white;
+      border-radius:2px;
+    }
+    .crop-handle.nw { top:-5px; left:-5px; cursor:nw-resize; }
+    .crop-handle.ne { top:-5px; right:-5px; cursor:ne-resize; }
+    .crop-handle.sw { bottom:-5px; left:-5px; cursor:sw-resize; }
+    .crop-handle.se { bottom:-5px; right:-5px; cursor:se-resize; }
+    .crop-wrapper { overflow:auto; background:#f1f5f9; border-radius:8px; padding:16px; text-align:center; }
+  </style>
+</head>
+<body>
+
+<header class="header" id="header">
+  <div class="container header-inner">
+    <a href="/" class="logo">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+        <rect width="32" height="32" rx="8" fill="#6366f1"/>
+        <path d="M6 22L11 15L15 19L20 11L26 22H6Z" fill="white" opacity="0.9"/>
+        <circle cx="23" cy="10" r="3" fill="#a5b4fc"/>
+      </svg>
+      <span class="logo-text">ImageToolsLab</span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="/" class="nav-link">← All Tools</a>
+      <a href="/compress-image" class="nav-link">Compress</a>
+      <a href="/resize-image" class="nav-link">Resize</a>
+      <a href="/blog" class="nav-link nav-link-blog">📝 Blog</a>
+    </nav>
+  </div>
+</header>
+
+<main class="tool-page">
+  <div class="container">
+    <div class="tool-page-header">
+      <div class="section-eyebrow">✂️ Crop</div>
+      <h1>Crop Image</h1>
+      <p>Draw a crop area or choose a preset aspect ratio. Your image never leaves your browser.</p>
+    </div>
+
+    <div class="tool-workspace">
+      <!-- Upload Panel -->
+      <div class="tool-panel" id="uploadPanel">
+        <div class="drop-area" id="dropArea">
+          <div style="font-size:2.5rem;margin-bottom:12px">✂️</div>
+          <p>Drop your image here or click to browse</p>
+          <button class="btn-upload" style="margin-top:8px">Choose Image</button>
+          <input type="file" id="fileInput" accept="image/*" hidden/>
+        </div>
+      </div>
+
+      <!-- Crop Panel -->
+      <div class="tool-panel hidden" id="cropPanel">
+        <h2>Crop Settings</h2>
+        <div class="controls" style="margin-bottom:16px">
+          <div class="control-row">
+            <span class="control-label">Aspect Ratio</span>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button class="quick-tool" data-ratio="free">Free</button>
+              <button class="quick-tool" data-ratio="1:1">1:1 Square</button>
+              <button class="quick-tool" data-ratio="4:3">4:3</button>
+              <button class="quick-tool" data-ratio="16:9">16:9</button>
+              <button class="quick-tool" data-ratio="3:2">3:2</button>
+              <button class="quick-tool" data-ratio="2:3">2:3 Portrait</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Crop workspace -->
+        <div class="crop-wrapper">
+          <div class="crop-container" id="cropContainer">
+            <img id="cropImg" src="" alt="Crop preview"/>
+            <div class="crop-box" id="cropBox">
+              <div class="crop-handle nw" data-dir="nw"></div>
+              <div class="crop-handle ne" data-dir="ne"></div>
+              <div class="crop-handle sw" data-dir="sw"></div>
+              <div class="crop-handle se" data-dir="se"></div>
+            </div>
+          </div>
+        </div>
+        <div id="cropDimensions" style="text-align:center;margin-top:8px;font-size:0.82rem;color:var(--text2);">—</div>
+        <div class="action-row" style="margin-top:16px; justify-content:center">
+          <button class="btn btn-convert" id="applyCropBtn">✂️ Apply Crop</button>
+          <button class="btn btn-reset" id="resetCropBtn">Reset</button>
+        </div>
+      </div>
+
+      <!-- Preview Panel -->
+      <div class="tool-panel hidden" id="previewPanel">
+        <h2>Cropped Image</h2>
+        <div style="text-align:center">
+          <img id="croppedImg" src="" alt="Cropped" style="max-width:100%;max-height:400px;border-radius:8px;border:1px solid var(--border);"/>
+          <div id="croppedInfo" style="margin-top:8px;font-size:0.88rem;color:var(--text2);">—</div>
+        </div>
+        <div class="action-row" style="margin-top:16px; justify-content:center">
+          <button class="btn btn-download" id="downloadBtn">⬇️ Download</button>
+          <button class="btn btn-reset" id="cropAgainBtn">Crop Another</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="footer-bottom">
+    <div class="container">
+      <p>© 2025 <a href="/" style="color:#a5b4fc">ImageToolsLab.com</a> — All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../js/main.js"></script>
+<script src="../js/smart-picker.js"></script>
+<script src="../js/seo-sections.js"></script>
+<script>
+  let originalFile = null, croppedBlob = null;
+  let imgNaturalW = 0, imgNaturalH = 0;
+  let displayW = 0, displayH = 0;
+  let currentRatio = 'free';
+  let isDragging = false, isResizing = false;
+  let dragDir = '', startX = 0, startY = 0;
+  let cropX = 20, cropY = 20, cropW = 200, cropH = 150;
+
+  window.addEventListener('load', () => {
+    initSmartPicker({ containerId: 'dropArea', accept: 'image/*', label: 'Choose Image', subLabel: 'Any image format supported', icon: '✂️', onFile: loadFile });
+  });
+
+  function loadFile(file) {
+    if (!file.type.startsWith('image/')) { showToast('Please upload an image file.', 'error'); return; }
+    originalFile = file;
+    const url = URL.createObjectURL(file);
+    const cropImg = document.getElementById('cropImg');
+    cropImg.onload = () => {
+      imgNaturalW = cropImg.naturalWidth; imgNaturalH = cropImg.naturalHeight;
+      displayW = cropImg.offsetWidth; displayH = cropImg.offsetHeight;
+      initCropBox();
+      document.getElementById('cropPanel').classList.remove('hidden');
+      document.getElementById('previewPanel').classList.add('hidden');
+    };
+    cropImg.src = url;
+  }
+
+  function initCropBox() {
+    const container = document.getElementById('cropContainer');
+    displayW = container.offsetWidth - 0; displayH = document.getElementById('cropImg').offsetHeight;
+    cropX = Math.round(displayW * 0.1); cropY = Math.round(displayH * 0.1);
+    cropW = Math.round(displayW * 0.8); cropH = Math.round(displayH * 0.8);
+    updateCropBoxStyle();
+  }
+
+  function updateCropBoxStyle() {
+    const box = document.getElementById('cropBox');
+    box.style.left = cropX + 'px'; box.style.top = cropY + 'px';
+    box.style.width = cropW + 'px'; box.style.height = cropH + 'px';
+    const imgEl = document.getElementById('cropImg');
+    const scaleX = imgNaturalW / (imgEl.offsetWidth || 1);
+    const scaleY = imgNaturalH / (imgEl.offsetHeight || 1);
+    document.getElementById('cropDimensions').textContent =
+      `Selection: ${Math.round(cropW * scaleX)} × ${Math.round(cropH * scaleY)} px`;
+  }
+
+  // Aspect ratio buttons
+  document.querySelectorAll('[data-ratio]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentRatio = btn.dataset.ratio;
+      if (currentRatio !== 'free') {
+        const [rW, rH] = currentRatio.split(':').map(Number);
+        const maxW = document.getElementById('cropImg').offsetWidth - cropX;
+        cropW = Math.min(maxW, 300);
+        cropH = Math.round(cropW * rH / rW);
+        const maxH = document.getElementById('cropImg').offsetHeight - cropY;
+        if (cropH > maxH) { cropH = maxH; cropW = Math.round(cropH * rW / rH); }
+        updateCropBoxStyle();
+      }
+    });
+  });
+
+  // Drag crop box
+  const cropBox = document.getElementById('cropBox');
+  const cropContainer = document.getElementById('cropContainer');
+
+  cropBox.addEventListener('mousedown', (e) => {
+    if (e.target.classList.contains('crop-handle')) {
+      isResizing = true; dragDir = e.target.dataset.dir;
+    } else {
+      isDragging = true;
+    }
+    startX = e.clientX; startY = e.clientY;
+    e.preventDefault();
+  });
+
+  document.addEventListener('mousemove', (e) => {
+    if (!isDragging && !isResizing) return;
+    const dx = e.clientX - startX, dy = e.clientY - startY;
+    const imgEl = document.getElementById('cropImg');
+    const maxW = imgEl.offsetWidth, maxH = imgEl.offsetHeight;
+
+    if (isDragging) {
+      cropX = Math.max(0, Math.min(cropX + dx, maxW - cropW));
+      cropY = Math.max(0, Math.min(cropY + dy, maxH - cropH));
+    } else if (isResizing) {
+      if (dragDir.includes('e')) cropW = Math.max(30, Math.min(cropW + dx, maxW - cropX));
+      if (dragDir.includes('s')) cropH = Math.max(30, Math.min(cropH + dy, maxH - cropY));
+      if (dragDir.includes('w')) { cropW = Math.max(30, cropW - dx); cropX = Math.max(0, cropX + dx); }
+      if (dragDir.includes('n')) { cropH = Math.max(30, cropH - dy); cropY = Math.max(0, cropY + dy); }
+
+      if (currentRatio !== 'free') {
+        const [rW, rH] = currentRatio.split(':').map(Number);
+        if (dragDir.includes('e') || dragDir.includes('w')) cropH = Math.round(cropW * rH / rW);
+        else cropW = Math.round(cropH * rW / rH);
+      }
+    }
+    startX = e.clientX; startY = e.clientY;
+    updateCropBoxStyle();
+  });
+
+  document.addEventListener('mouseup', () => { isDragging = false; isResizing = false; });
+
+  // Apply crop
+  document.getElementById('applyCropBtn').addEventListener('click', async () => {
+    if (!originalFile) return;
+    try {
+      const imgEl = document.getElementById('cropImg');
+      const scaleX = imgNaturalW / imgEl.offsetWidth;
+      const scaleY = imgNaturalH / imgEl.offsetHeight;
+      const sx = Math.round(cropX * scaleX), sy = Math.round(cropY * scaleY);
+      const sw = Math.round(cropW * scaleX), sh = Math.round(cropH * scaleY);
+
+      const { canvas: srcCanvas } = await fileToCanvas(originalFile);
+      const canvas = document.createElement('canvas');
+      canvas.width = sw; canvas.height = sh;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(srcCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
+
+      croppedBlob = await canvasToBlob(canvas, originalFile.type || 'image/png', 0.95);
+      const url = URL.createObjectURL(croppedBlob);
+      document.getElementById('croppedImg').src = url;
+      document.getElementById('croppedInfo').textContent = `${sw} × ${sh} px · ${formatBytes(croppedBlob.size)}`;
+      document.getElementById('previewPanel').classList.remove('hidden');
+      showToast('Image cropped!', 'success');
+    } catch(err) { showToast('Crop failed: ' + err.message, 'error'); }
+  });
+
+  document.getElementById('downloadBtn').addEventListener('click', () => {
+    if (!croppedBlob) return;
+    const ext = (originalFile.type || 'image/png').split('/')[1].replace('jpeg','jpg');
+    const base = originalFile.name.replace(/\.[^.]+$/, '');
+    downloadBlob(croppedBlob, `${base}_cropped.${ext}`);
+    showToast('Download started!', 'success');
+  });
+
+  function resetTool() {
+    originalFile = null; croppedBlob = null;
+    document.getElementById('fileInput').value = '';
+    document.getElementById('cropPanel').classList.add('hidden');
+    document.getElementById('previewPanel').classList.add('hidden');
+  }
+  document.getElementById('resetCropBtn').addEventListener('click', resetTool);
+  document.getElementById('cropAgainBtn').addEventListener('click', resetTool);
+</script>
+</body>
+</html>

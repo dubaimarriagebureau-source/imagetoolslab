@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Pick colors from any image online. Get HEX, RGB, HSL color codes. Free color picker tool."/>
+  <title>Image Color Picker - ImageToolsLab</title>
+  <link rel="canonical" href="https://imagetoolslab.com/pages/color-picker.html"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg"/>
+</head>
+<body>
+<header class="header" id="header">
+  <div class="container header-inner">
+    <a href="/" class="logo">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+        <rect width="32" height="32" rx="8" fill="#6366f1"/>
+        <path d="M6 22L11 15L15 19L20 11L26 22H6Z" fill="white" opacity="0.9"/>
+        <circle cx="23" cy="10" r="3" fill="#a5b4fc"/>
+      </svg>
+      <span class="logo-text">ImageToolsLab</span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="../index.html#tools" class="nav-link">Tools</a>
+      <a href="/compress-image" class="nav-link">Compress</a>
+      <a href="/blog" class="nav-link nav-link-blog">📝 Blog</a>
+    </nav>
+    <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="/">Home</a> › <a href="../index.html#tools">Tools</a> › Color Picker</div>
+    <h1>Image Color Picker</h1>
+    <p>Click anywhere on your image to extract the exact color. Get HEX, RGB, and HSL values instantly.</p>
+  </div>
+</section>
+
+<section class="tool-section">
+  <div class="container">
+    <div class="tool-wrapper">
+      <div class="drop-area" id="dropArea">
+        <div class="drop-icon">🎨</div>
+        <p class="drop-title">Drop your image here or click to browse</p>
+        <p class="drop-sub">Supports JPG, PNG, WebP, SVG, GIF</p>
+        <input type="file" id="fileInput" accept="image/*" hidden/>
+        <button class="btn-primary" onclick="document.getElementById('fileInput').click()">Choose Image</button>
+      </div>
+
+      <div class="hidden" id="pickerArea">
+        <p style="font-size:14px;color:#64748b;margin-bottom:12px;">👆 Click anywhere on the image to pick a color</p>
+        <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;">
+          <div style="position:relative;flex:1;min-width:280px;">
+            <canvas id="canvas" style="max-width:100%;cursor:crosshair;border-radius:10px;border:2px solid #e2e8f0;display:block;"></canvas>
+            <div id="magnifier" style="display:none;position:absolute;width:80px;height:80px;border-radius:50%;border:3px solid white;box-shadow:0 4px 20px rgba(0,0,0,0.3);pointer-events:none;overflow:hidden;"></div>
+          </div>
+          <div style="flex:0 0 220px;">
+            <div id="colorPreview" style="width:100%;height:100px;border-radius:12px;border:1px solid #e2e8f0;background:#6366f1;margin-bottom:14px;transition:background 0.1s;"></div>
+            <div id="colorValues">
+              <div class="color-val-row" id="hexRow"><span class="color-label">HEX</span><span id="hexVal">#6366f1</span><button onclick="copyVal('hexVal')" class="copy-btn">Copy</button></div>
+              <div class="color-val-row" id="rgbRow"><span class="color-label">RGB</span><span id="rgbVal">rgb(99, 102, 241)</span><button onclick="copyVal('rgbVal')" class="copy-btn">Copy</button></div>
+              <div class="color-val-row" id="hslRow"><span class="color-label">HSL</span><span id="hslVal">hsl(239, 84%, 67%)</span><button onclick="copyVal('hslVal')" class="copy-btn">Copy</button></div>
+            </div>
+            <div id="palette" style="margin-top:16px;">
+              <p style="font-size:12px;font-weight:600;color:#64748b;margin-bottom:8px;">PICKED COLORS</p>
+              <div id="paletteSwatches" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.color-val-row { display:flex; align-items:center; gap:8px; margin-bottom:10px; padding:8px 10px; background:#f8fafc; border-radius:8px; }
+.color-label { font-size:12px; font-weight:700; color:#94a3b8; min-width:36px; }
+#colorValues span:nth-child(2) { flex:1; font-size:13px; font-family:monospace; font-weight:600; }
+.copy-btn { padding:3px 8px; font-size:11px; background:#6366f1; color:white; border:none; border-radius:5px; cursor:pointer; font-weight:600; }
+.copy-btn:hover { background:#4f46e5; }
+.swatch { width:32px; height:32px; border-radius:6px; cursor:pointer; border:2px solid white; box-shadow:0 1px 4px rgba(0,0,0,0.15); transition:transform 0.1s; }
+.swatch:hover { transform:scale(1.15); }
+</style>
+
+<footer class="footer">
+  <div class="footer-bottom"><div class="container"><p>© 2025 ImageToolsLab.com — <a href="/privacy">Privacy Policy</a></p></div></div>
+</footer>
+
+<script src="../js/main.js"></script>
+<script src="../js/smart-picker.js"></script>
+<script src="../js/seo-sections.js"></script>
+<script>
+const dropArea = document.getElementById('dropArea');
+const fileInput = document.getElementById('fileInput');
+const pickerArea = document.getElementById('pickerArea');
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const colorPreview = document.getElementById('colorPreview');
+const paletteSwatches = document.getElementById('paletteSwatches');
+let pickedColors = [];
+
+document.addEventListener('DOMContentLoaded', () => initSmartPicker({ containerId: 'dropArea', accept: 'image/*', label: 'Choose Image', subLabel: 'All image formats supported', icon: '📁', onFile: handleFile })); dropArea.addEventListener('dragover', e => { e.preventDefault(); dropArea.classList.add('drag-over'); });
+dropArea.addEventListener('dragleave', () => dropArea.classList.remove('drag-over'));
+dropArea.addEventListener('drop', e => { e.preventDefault(); dropArea.classList.remove('drag-over'); handleFile(e.dataTransfer.files[0]); });
+fileInput.addEventListener('change', () => handleFile(fileInput.files[0]));
+
+function handleFile(file) {
+  if (!file || !file.type.startsWith('image/')) return alert('Please select an image.');
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      const maxW = 800;
+      const scale = img.width > maxW ? maxW / img.width : 1;
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      dropArea.classList.add('hidden');
+      pickerArea.classList.remove('hidden');
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+canvas.addEventListener('click', e => {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const x = Math.floor((e.clientX - rect.left) * scaleX);
+  const y = Math.floor((e.clientY - rect.top) * scaleY);
+  const pixel = ctx.getImageData(x, y, 1, 1).data;
+  const r = pixel[0], g = pixel[1], b = pixel[2];
+  const hex = '#' + [r,g,b].map(v => v.toString(16).padStart(2,'0')).join('');
+  const hsl = rgbToHsl(r,g,b);
+
+  document.getElementById('hexVal').textContent = hex;
+  document.getElementById('rgbVal').textContent = `rgb(${r}, ${g}, ${b})`;
+  document.getElementById('hslVal').textContent = `hsl(${hsl[0]}, ${hsl[1]}%, ${hsl[2]}%)`;
+  colorPreview.style.background = hex;
+
+  if (!pickedColors.includes(hex) && pickedColors.length < 20) {
+    pickedColors.push(hex);
+    const sw = document.createElement('div');
+    sw.className = 'swatch'; sw.style.background = hex; sw.title = hex;
+    sw.onclick = () => { navigator.clipboard.writeText(hex).then(() => { sw.title = 'Copied!'; setTimeout(() => sw.title=hex, 1500); }); };
+    paletteSwatches.appendChild(sw);
+  }
+});
+
+function rgbToHsl(r,g,b) {
+  r/=255; g/=255; b/=255;
+  const max=Math.max(r,g,b), min=Math.min(r,g,b);
+  let h,s,l=(max+min)/2;
+  if(max===min){h=s=0;}else{
+    const d=max-min; s=l>0.5?d/(2-max-min):d/(max+min);
+    switch(max){case r:h=((g-b)/d+(g<b?6:0))/6;break;case g:h=((b-r)/d+2)/6;break;default:h=((r-g)/d+4)/6;}
+  }
+  return [Math.round(h*360),Math.round(s*100),Math.round(l*100)];
+}
+
+function copyVal(id) {
+  const text = document.getElementById(id).textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector(`#${id}`).nextElementSibling;
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy', 1500);
+  });
+}
+</script>
+</body>
+</html>

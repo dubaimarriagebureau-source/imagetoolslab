@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Compress multiple images at once online free. Bulk compress JPG, PNG, WebP and download as ZIP."/>
+  <title>Bulk Image Compressor - ImageToolsLab</title>
+  <link rel="canonical" href="https://imagetoolslab.com/pages/bulk-compress.html"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg"/>
+  <!-- JSZip for ZIP download -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+</head>
+<body>
+<header class="header" id="header">
+  <div class="container header-inner">
+    <a href="/" class="logo">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+        <rect width="32" height="32" rx="8" fill="#6366f1"/>
+        <path d="M6 22L11 15L15 19L20 11L26 22H6Z" fill="white" opacity="0.9"/>
+        <circle cx="23" cy="10" r="3" fill="#a5b4fc"/>
+      </svg>
+      <span class="logo-text">ImageToolsLab</span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="../index.html#tools" class="nav-link">Tools</a>
+      <a href="/compress-image" class="nav-link">Compress</a>
+      <a href="../index.html#features" class="nav-link">Features</a>
+      <a href="/blog" class="nav-link nav-link-blog">📝 Blog</a>
+    </nav>
+    <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="/">Home</a> › <a href="../index.html#tools">Tools</a> › Bulk Compressor</div>
+    <h1>Bulk Image Compressor</h1>
+    <p>Compress multiple images at once. Set quality once, process all, download as a ZIP file.</p>
+  </div>
+</section>
+
+<section class="tool-section">
+  <div class="container">
+    <div class="tool-wrapper">
+      <div class="drop-area" id="dropArea">
+        <div class="drop-icon">📦</div>
+        <p class="drop-title">Drop multiple images here or click to browse</p>
+        <p class="drop-sub">Supports JPG, PNG, WebP, GIF, BMP</p>
+        <input type="file" id="fileInput" accept="image/*" multiple hidden/>
+        <button class="btn-primary" onclick="document.getElementById('fileInput').click()">Choose Images</button>
+      </div>
+
+      <div class="hidden" id="bulkControls">
+        <div class="controls-panel" style="margin-bottom:20px;">
+          <div class="control-group">
+            <label>Compression Quality: <span id="qualityVal">80</span>%</label>
+            <input type="range" id="quality" min="1" max="100" value="80"/>
+          </div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <button class="btn-primary" id="compressAllBtn">Compress All</button>
+            <button class="btn-secondary hidden" id="downloadZipBtn">⬇ Download ZIP</button>
+            <button class="btn-secondary" id="clearBtn">Clear</button>
+          </div>
+          <p id="statusMsg" style="margin-top:10px;color:#6366f1;font-weight:500;"></p>
+        </div>
+
+        <div id="fileList" class="bulk-file-list"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.bulk-file-list { display:flex; flex-direction:column; gap:10px; }
+.bulk-item { display:flex; align-items:center; gap:14px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px 16px; }
+.bulk-item img { width:52px; height:52px; object-fit:cover; border-radius:6px; }
+.bulk-item-info { flex:1; min-width:0; }
+.bulk-item-name { font-weight:600; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.bulk-item-size { font-size:12px; color:#64748b; margin-top:2px; }
+.bulk-item-status { font-size:12px; font-weight:600; }
+.status-pending { color:#94a3b8; }
+.status-done { color:#22c55e; }
+.status-processing { color:#6366f1; }
+</style>
+
+<footer class="footer">
+  <div class="footer-bottom"><div class="container"><p>© 2025 ImageToolsLab.com — <a href="/privacy">Privacy Policy</a></p></div></div>
+</footer>
+
+<script src="../js/main.js"></script>
+<script src="../js/smart-picker.js"></script>
+<script src="../js/seo-sections.js"></script>
+<script>
+const dropArea = document.getElementById('dropArea');
+const fileInput = document.getElementById('fileInput');
+const bulkControls = document.getElementById('bulkControls');
+const fileList = document.getElementById('fileList');
+const qualitySlider = document.getElementById('quality');
+const qualityVal = document.getElementById('qualityVal');
+const compressAllBtn = document.getElementById('compressAllBtn');
+const downloadZipBtn = document.getElementById('downloadZipBtn');
+const clearBtn = document.getElementById('clearBtn');
+const statusMsg = document.getElementById('statusMsg');
+let files = [];
+let compressedBlobs = {};
+
+document.addEventListener('DOMContentLoaded', () => initSmartPicker({ containerId: 'dropArea', accept: 'image/*', label: 'Choose Image', subLabel: 'All image formats supported', icon: '📁', onFile: handleFile })); dropArea.addEventListener('dragover', e => { e.preventDefault(); dropArea.classList.add('drag-over'); });
+dropArea.addEventListener('dragleave', () => dropArea.classList.remove('drag-over'));
+dropArea.addEventListener('drop', e => { e.preventDefault(); dropArea.classList.remove('drag-over'); addFiles(e.dataTransfer.files); });
+fileInput.addEventListener('change', () => addFiles(fileInput.files));
+qualitySlider.addEventListener('input', () => qualityVal.textContent = qualitySlider.value);
+clearBtn.addEventListener('click', () => { files=[]; compressedBlobs={}; fileList.innerHTML=''; bulkControls.classList.add('hidden'); dropArea.classList.remove('hidden'); downloadZipBtn.classList.add('hidden'); statusMsg.textContent=''; });
+
+function addFiles(newFiles) {
+  files = [...files, ...Array.from(newFiles).filter(f => f.type.startsWith('image/'))];
+  renderList();
+  bulkControls.classList.remove('hidden');
+  dropArea.classList.add('hidden');
+}
+
+function renderList() {
+  fileList.innerHTML = '';
+  files.forEach((file, i) => {
+    const item = document.createElement('div');
+    item.className = 'bulk-item';
+    item.id = 'item-' + i;
+    const thumb = document.createElement('img');
+    const reader = new FileReader();
+    reader.onload = e => thumb.src = e.target.result;
+    reader.readAsDataURL(file);
+    item.innerHTML = `<div></div><div class="bulk-item-info"><div class="bulk-item-name">${file.name}</div><div class="bulk-item-size">${formatSize(file.size)} → <span id="newsize-${i}">—</span></div></div><span class="bulk-item-status status-pending" id="status-${i}">Pending</span>`;
+    item.querySelector('div').appendChild(thumb);
+    fileList.appendChild(item);
+  });
+}
+
+compressAllBtn.addEventListener('click', async () => {
+  compressedBlobs = {};
+  compressAllBtn.disabled = true;
+  statusMsg.textContent = 'Compressing...';
+  const quality = qualitySlider.value / 100;
+
+  for (let i = 0; i < files.length; i++) {
+    document.getElementById('status-' + i).textContent = 'Processing...';
+    document.getElementById('status-' + i).className = 'bulk-item-status status-processing';
+    try {
+      const blob = await compressImage(files[i], quality);
+      compressedBlobs[i] = { blob, name: files[i].name };
+      document.getElementById('newsize-' + i).textContent = formatSize(blob.size);
+      document.getElementById('status-' + i).textContent = '✅ Done';
+      document.getElementById('status-' + i).className = 'bulk-item-status status-done';
+    } catch(e) {
+      document.getElementById('status-' + i).textContent = '❌ Error';
+    }
+  }
+  compressAllBtn.disabled = false;
+  statusMsg.textContent = `✅ All done! ${files.length} images compressed.`;
+  downloadZipBtn.classList.remove('hidden');
+});
+
+downloadZipBtn.addEventListener('click', async () => {
+  const zip = new JSZip();
+  Object.values(compressedBlobs).forEach(({blob, name}) => {
+    const ext = blob.type === 'image/jpeg' ? '.jpg' : (blob.type === 'image/png' ? '.png' : '.webp');
+    const baseName = name.replace(/\.[^.]+$/, '') + '_compressed' + ext;
+    zip.file(baseName, blob);
+  });
+  const content = await zip.generateAsync({type:'blob'});
+  saveAs(content, 'compressed_images.zip');
+});
+
+function compressImage(file, quality) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width; canvas.height = img.height;
+        canvas.getContext('2d').drawImage(img, 0, 0);
+        const mime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+        canvas.toBlob(blob => blob ? resolve(blob) : reject(), mime, quality);
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1048576) return (bytes/1024).toFixed(1) + ' KB';
+  return (bytes/1048576).toFixed(2) + ' MB';
+}
+</script>
+</body>
+</html>

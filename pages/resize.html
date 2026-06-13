@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Resize images online free. Set exact pixel dimensions or scale by percentage. Browser-based, no upload."/>
+  <title>Resize Image — ImageToolsLab</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/style.css"/>
+</head>
+<body>
+
+<header class="header" id="header">
+  <div class="container header-inner">
+    <a href="/" class="logo">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+        <rect width="32" height="32" rx="8" fill="#6366f1"/>
+        <path d="M6 22L11 15L15 19L20 11L26 22H6Z" fill="white" opacity="0.9"/>
+        <circle cx="23" cy="10" r="3" fill="#a5b4fc"/>
+      </svg>
+      <span class="logo-text">ImageToolsLab</span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="/" class="nav-link">← All Tools</a>
+      <a href="/compress-image" class="nav-link">Compress</a>
+      <a href="/image-converter" class="nav-link">Convert</a>
+      <a href="/blog" class="nav-link nav-link-blog">📝 Blog</a>
+    </nav>
+  </div>
+</header>
+
+<main class="tool-page">
+  <div class="container">
+    <div class="tool-page-header">
+      <div class="section-eyebrow">↔️ Resize</div>
+      <h1>Resize Image</h1>
+      <p>Set exact pixel dimensions, scale by percentage, or use preset social media sizes. All processing in your browser.</p>
+    </div>
+
+    <div class="tool-workspace">
+
+      <!-- Presets -->
+      <div class="tool-panel">
+        <h2 style="margin-bottom:12px">Popular Presets</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;" id="presets">
+          <button class="quick-tool" data-w="1920" data-h="1080">1920×1080 (HD)</button>
+          <button class="quick-tool" data-w="1280" data-h="720">1280×720 (720p)</button>
+          <button class="quick-tool" data-w="800" data-h="600">800×600</button>
+          <button class="quick-tool" data-w="1080" data-h="1080">1080×1080 (Instagram)</button>
+          <button class="quick-tool" data-w="1200" data-h="628">1200×628 (Facebook)</button>
+          <button class="quick-tool" data-w="1500" data-h="500">1500×500 (Twitter Header)</button>
+          <button class="quick-tool" data-w="500" data-h="500">500×500 (Thumbnail)</button>
+        </div>
+      </div>
+
+      <!-- Upload Panel -->
+      <div class="tool-panel">
+        <div class="drop-area" id="dropArea">
+          <div style="font-size:2.5rem;margin-bottom:12px">↔️</div>
+          <p>Drop your image here or click to browse</p>
+          <button class="btn-upload" style="margin-top:8px">Choose Image</button>
+          <div class="upload-formats" style="margin-top:10px">JPG, PNG, WebP, GIF, BMP supported</div>
+          <input type="file" id="fileInput" accept="image/*" hidden/>
+        </div>
+      </div>
+
+      <!-- Settings Panel -->
+      <div class="tool-panel hidden" id="settingsPanel">
+        <h2>Resize Settings</h2>
+        <div id="imgInfo" style="font-size:0.88rem;color:var(--text2);margin-bottom:16px;">Original: —</div>
+        <div class="controls">
+          <div class="control-row">
+            <span class="control-label">Mode</span>
+            <div style="display:flex;gap:10px;">
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:0.9rem;">
+                <input type="radio" name="mode" value="pixels" checked id="modePixels"/> Pixels
+              </label>
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:0.9rem;">
+                <input type="radio" name="mode" value="percent" id="modePercent"/> Percentage
+              </label>
+            </div>
+          </div>
+
+          <!-- Pixels mode -->
+          <div id="pixelInputs">
+            <div class="control-row">
+              <span class="control-label">Width (px)</span>
+              <input type="number" class="control-input" id="widthInput" min="1" max="10000" placeholder="Width"/>
+            </div>
+            <div class="control-row">
+              <span class="control-label">Height (px)</span>
+              <input type="number" class="control-input" id="heightInput" min="1" max="10000" placeholder="Height"/>
+            </div>
+            <div class="control-row">
+              <span class="control-label"></span>
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:0.88rem;">
+                <input type="checkbox" id="lockAspect" checked/> Lock aspect ratio
+              </label>
+            </div>
+          </div>
+
+          <!-- Percent mode -->
+          <div id="percentInputs" style="display:none;">
+            <div class="control-row">
+              <span class="control-label">Scale</span>
+              <div class="range-wrap">
+                <input type="range" id="scaleRange" min="10" max="200" value="100"/>
+                <span class="range-val" id="scaleVal">100%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="control-row">
+            <span class="control-label">Format</span>
+            <select class="control-select" id="outputFormat">
+              <option value="auto">Same as input</option>
+              <option value="image/jpeg">JPG</option>
+              <option value="image/png">PNG</option>
+              <option value="image/webp">WebP</option>
+            </select>
+          </div>
+        </div>
+        <div id="newSizePreview" style="margin-top:12px;font-size:0.88rem;color:var(--primary);font-weight:500;"></div>
+        <div class="action-row" style="margin-top:20px">
+          <button class="btn btn-convert" id="resizeBtn">↔️ Resize Image</button>
+          <button class="btn btn-reset" id="resetBtn">Reset</button>
+        </div>
+      </div>
+
+      <!-- Preview Panel -->
+      <div class="tool-panel hidden" id="previewPanel">
+        <h2>Resized Image</h2>
+        <div class="preview-area">
+          <div class="preview-box">
+            <div class="preview-label">Original</div>
+            <img id="originalImg" src="" alt="Original"/>
+            <div class="preview-info" id="originalInfo">—</div>
+          </div>
+          <div class="preview-box">
+            <div class="preview-label">Resized</div>
+            <img id="resizedImg" src="" alt="Resized"/>
+            <div class="preview-info" id="resizedInfo">—</div>
+          </div>
+        </div>
+        <div class="action-row" style="margin-top:16px">
+          <button class="btn btn-download" id="downloadBtn">⬇️ Download</button>
+          <button class="btn btn-reset" id="resizeAgainBtn">Resize Another</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="footer-bottom">
+    <div class="container">
+      <p>© 2025 <a href="/" style="color:#a5b4fc">ImageToolsLab.com</a> — All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../js/main.js"></script>
+<script src="../js/smart-picker.js"></script>
+<script src="../js/seo-sections.js"></script>
+<script>
+  let originalFile = null, resizedBlob = null;
+  let originalW = 0, originalH = 0;
+
+  window.addEventListener('load', () => {
+    initSmartPicker({ containerId: 'dropArea', accept: 'image/*', label: 'Choose Image', subLabel: 'JPG, PNG, WebP, GIF, BMP supported', icon: '↔️', onFile: loadFile });
+  });
+
+  // Presets
+  document.getElementById('presets').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-w]');
+    if (!btn) return;
+    document.getElementById('modePixels').checked = true;
+    toggleMode('pixels');
+    document.getElementById('widthInput').value = btn.dataset.w;
+    document.getElementById('heightInput').value = btn.dataset.h;
+    updateSizePreview();
+  });
+
+  // Mode toggle
+  document.querySelectorAll('input[name="mode"]').forEach(r => {
+    r.addEventListener('change', () => toggleMode(r.value));
+  });
+  function toggleMode(mode) {
+    document.getElementById('pixelInputs').style.display = mode === 'pixels' ? '' : 'none';
+    document.getElementById('percentInputs').style.display = mode === 'percent' ? '' : 'none';
+  }
+
+  // Aspect ratio lock
+  const widthInput = document.getElementById('widthInput');
+  const heightInput = document.getElementById('heightInput');
+  widthInput.addEventListener('input', () => {
+    if (document.getElementById('lockAspect').checked && originalW && originalH) {
+      const ratio = originalH / originalW;
+      heightInput.value = Math.round(widthInput.value * ratio);
+    }
+    updateSizePreview();
+  });
+  heightInput.addEventListener('input', () => {
+    if (document.getElementById('lockAspect').checked && originalW && originalH) {
+      const ratio = originalW / originalH;
+      widthInput.value = Math.round(heightInput.value * ratio);
+    }
+    updateSizePreview();
+  });
+
+  document.getElementById('scaleRange').addEventListener('input', function() {
+    document.getElementById('scaleVal').textContent = this.value + '%';
+    updateSizePreview();
+  });
+
+  function updateSizePreview() {
+    if (!originalW) return;
+    const mode = document.querySelector('input[name="mode"]:checked').value;
+    let w, h;
+    if (mode === 'pixels') {
+      w = parseInt(widthInput.value) || 0; h = parseInt(heightInput.value) || 0;
+    } else {
+      const scale = parseInt(document.getElementById('scaleRange').value) / 100;
+      w = Math.round(originalW * scale); h = Math.round(originalH * scale);
+    }
+    if (w && h) document.getElementById('newSizePreview').textContent = `→ Output will be ${w} × ${h} px`;
+  }
+
+  function loadFile(file) {
+    if (!file.type.startsWith('image/')) { showToast('Please upload an image file.', 'error'); return; }
+    originalFile = file;
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      originalW = img.naturalWidth; originalH = img.naturalHeight;
+      widthInput.value = originalW; heightInput.value = originalH;
+      document.getElementById('originalImg').src = url;
+      document.getElementById('originalInfo').textContent = `${originalW} × ${originalH} px · ${formatBytes(file.size)}`;
+      document.getElementById('imgInfo').textContent = `Original: ${originalW} × ${originalH} px`;
+      document.getElementById('settingsPanel').classList.remove('hidden');
+      document.getElementById('previewPanel').classList.add('hidden');
+      updateSizePreview();
+    };
+    img.src = url;
+  }
+
+  document.getElementById('resizeBtn').addEventListener('click', async () => {
+    if (!originalFile) return;
+    const mode = document.querySelector('input[name="mode"]:checked').value;
+    let newW, newH;
+    if (mode === 'pixels') {
+      newW = parseInt(widthInput.value); newH = parseInt(heightInput.value);
+    } else {
+      const scale = parseInt(document.getElementById('scaleRange').value) / 100;
+      newW = Math.round(originalW * scale); newH = Math.round(originalH * scale);
+    }
+    if (!newW || !newH || newW < 1 || newH < 1) { showToast('Enter valid dimensions.', 'error'); return; }
+
+    document.getElementById('resizeBtn').disabled = true;
+    try {
+      const { canvas: origCanvas } = await fileToCanvas(originalFile);
+      const canvas = document.createElement('canvas');
+      canvas.width = newW; canvas.height = newH;
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(origCanvas, 0, 0, newW, newH);
+
+      let mime = document.getElementById('outputFormat').value;
+      if (mime === 'auto') mime = originalFile.type || 'image/jpeg';
+      resizedBlob = await canvasToBlob(canvas, mime, 0.92);
+
+      const url = URL.createObjectURL(resizedBlob);
+      document.getElementById('resizedImg').src = url;
+      const ext = mime.split('/')[1].replace('jpeg','jpg');
+      document.getElementById('resizedInfo').textContent = `${newW} × ${newH} px · ${formatBytes(resizedBlob.size)} · ${ext.toUpperCase()}`;
+      document.getElementById('previewPanel').classList.remove('hidden');
+      showToast(`Resized to ${newW}×${newH}px!`, 'success');
+    } catch(err) { showToast('Resize failed: ' + err.message, 'error'); }
+    finally { document.getElementById('resizeBtn').disabled = false; }
+  });
+
+  document.getElementById('downloadBtn').addEventListener('click', () => {
+    if (!resizedBlob) return;
+    const ext = resizedBlob.type.split('/')[1].replace('jpeg','jpg');
+    const base = originalFile.name.replace(/\.[^.]+$/, '');
+    downloadBlob(resizedBlob, `${base}_resized.${ext}`);
+    showToast('Download started!', 'success');
+  });
+
+  function resetTool() {
+    originalFile = null; resizedBlob = null; originalW = 0; originalH = 0;
+    document.getElementById('fileInput').value = '';
+    document.getElementById('settingsPanel').classList.add('hidden');
+    document.getElementById('previewPanel').classList.add('hidden');
+  }
+  document.getElementById('resetBtn').addEventListener('click', resetTool);
+  document.getElementById('resizeAgainBtn').addEventListener('click', resetTool);
+</script>
+</body>
+</html>

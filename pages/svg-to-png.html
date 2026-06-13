@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Convert SVG vector files to PNG raster images online free. Choose output size and scale."/>
+  <title>SVG to PNG Converter - ImageToolsLab</title>
+  <link rel="canonical" href="https://imagetoolslab.com/pages/svg-to-png.html"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg"/>
+</head>
+<body>
+<header class="header" id="header">
+  <div class="container header-inner">
+    <a href="/" class="logo">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+        <rect width="32" height="32" rx="8" fill="#6366f1"/>
+        <path d="M6 22L11 15L15 19L20 11L26 22H6Z" fill="white" opacity="0.9"/>
+        <circle cx="23" cy="10" r="3" fill="#a5b4fc"/>
+      </svg>
+      <span class="logo-text">ImageToolsLab</span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="../index.html#tools" class="nav-link">Tools</a>
+      <a href="/image-converter" class="nav-link">Convert</a>
+      <a href="/compress-image" class="nav-link">Compress</a>
+      <a href="/blog" class="nav-link nav-link-blog">📝 Blog</a>
+    </nav>
+    <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="/">Home</a> › <a href="../index.html#tools">Tools</a> › SVG to PNG</div>
+    <h1>SVG to PNG Converter</h1>
+    <p>Convert vector SVG files to high-resolution PNG images. Choose your output scale for crisp results.</p>
+  </div>
+</section>
+
+<section class="tool-section">
+  <div class="container">
+    <div class="tool-wrapper">
+      <div class="drop-area" id="dropArea">
+        <div class="drop-icon">🎨</div>
+        <p class="drop-title">Drop SVG file here or click to browse</p>
+        <p class="drop-sub">Supports .svg files</p>
+        <input type="file" id="fileInput" accept=".svg,image/svg+xml" hidden/>
+        <button class="btn-primary" onclick="document.getElementById('fileInput').click()">Choose SVG File</button>
+      </div>
+
+      <div class="tool-controls hidden" id="controls">
+        <div class="preview-area">
+          <div class="preview-box">
+            <p class="preview-label">Original SVG</p>
+            <img id="previewImg" alt="SVG Preview"/>
+            <p class="preview-meta" id="originalMeta"></p>
+          </div>
+          <div class="preview-box">
+            <p class="preview-label">Output PNG</p>
+            <canvas id="outputCanvas" style="max-width:100%;border-radius:8px;"></canvas>
+            <p class="preview-meta" id="outputMeta"></p>
+          </div>
+        </div>
+        <div class="controls-panel">
+          <div class="control-group">
+            <label>Scale Factor</label>
+            <select id="scaleFactor">
+              <option value="1">1x (original size)</option>
+              <option value="2" selected>2x (retina / recommended)</option>
+              <option value="4">4x (high res)</option>
+              <option value="8">8x (very high res)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label>Background</label>
+            <select id="bgColor">
+              <option value="transparent">Transparent</option>
+              <option value="white">White</option>
+              <option value="black">Black</option>
+            </select>
+          </div>
+          <button class="btn-primary" id="convertBtn">Convert to PNG</button>
+          <button class="btn-secondary hidden" id="downloadBtn">⬇ Download PNG</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-bottom"><div class="container"><p>© 2025 ImageToolsLab.com — <a href="/privacy">Privacy Policy</a></p></div></div>
+</footer>
+
+<script src="../js/main.js"></script>
+<script src="../js/smart-picker.js"></script>
+<script src="../js/seo-sections.js"></script>
+<script>
+const dropArea = document.getElementById('dropArea');
+const fileInput = document.getElementById('fileInput');
+const controls = document.getElementById('controls');
+const previewImg = document.getElementById('previewImg');
+const outputCanvas = document.getElementById('outputCanvas');
+const originalMeta = document.getElementById('originalMeta');
+const outputMeta = document.getElementById('outputMeta');
+const convertBtn = document.getElementById('convertBtn');
+const downloadBtn = document.getElementById('downloadBtn');
+let svgDataUrl = null;
+let currentFile = null;
+
+document.addEventListener('DOMContentLoaded', () => initSmartPicker({ containerId: 'dropArea', accept: 'image/*', label: 'Choose Image', subLabel: 'All image formats supported', icon: '📁', onFile: handleFile })); dropArea.addEventListener('dragover', e => { e.preventDefault(); dropArea.classList.add('drag-over'); });
+dropArea.addEventListener('dragleave', () => dropArea.classList.remove('drag-over'));
+dropArea.addEventListener('drop', e => { e.preventDefault(); dropArea.classList.remove('drag-over'); handleFile(e.dataTransfer.files[0]); });
+fileInput.addEventListener('change', () => handleFile(fileInput.files[0]));
+
+function handleFile(file) {
+  if (!file || (!file.type.includes('svg') && !file.name.endsWith('.svg'))) return alert('Please select an SVG file.');
+  currentFile = file;
+  const reader = new FileReader();
+  reader.onload = e => {
+    svgDataUrl = e.target.result;
+    previewImg.src = svgDataUrl;
+    originalMeta.textContent = file.name + ' — ' + formatSize(file.size);
+    controls.classList.remove('hidden');
+    dropArea.classList.add('hidden');
+  };
+  reader.readAsDataURL(file);
+}
+
+convertBtn.addEventListener('click', () => {
+  if (!svgDataUrl) return;
+  const scale = parseInt(document.getElementById('scaleFactor').value);
+  const bg = document.getElementById('bgColor').value;
+  const img = new Image();
+  img.onload = () => {
+    const w = (img.naturalWidth || 512) * scale;
+    const h = (img.naturalHeight || 512) * scale;
+    outputCanvas.width = w;
+    outputCanvas.height = h;
+    const ctx = outputCanvas.getContext('2d');
+    if (bg !== 'transparent') { ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h); }
+    ctx.drawImage(img, 0, 0, w, h);
+    outputMeta.textContent = `Output: ${w}×${h}px`;
+    outputCanvas.toBlob(blob => {
+      downloadBtn.classList.remove('hidden');
+      downloadBtn.onclick = () => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = currentFile.name.replace('.svg', '') + '_' + scale + 'x.png';
+        a.click();
+      };
+    }, 'image/png');
+  };
+  img.src = svgDataUrl;
+});
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1048576) return (bytes/1024).toFixed(1) + ' KB';
+  return (bytes/1048576).toFixed(2) + ' MB';
+}
+</script>
+</body>
+</html>

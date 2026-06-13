@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Convert images to Base64 string online free. Encode images for web embedding in HTML/CSS/JS."/>
+  <title>Image to Base64 Encoder - ImageToolsLab</title>
+  <link rel="canonical" href="https://imagetoolslab.com/pages/base64.html"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg"/>
+</head>
+<body>
+<header class="header" id="header">
+  <div class="container header-inner">
+    <a href="/" class="logo">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+        <rect width="32" height="32" rx="8" fill="#6366f1"/>
+        <path d="M6 22L11 15L15 19L20 11L26 22H6Z" fill="white" opacity="0.9"/>
+        <circle cx="23" cy="10" r="3" fill="#a5b4fc"/>
+      </svg>
+      <span class="logo-text">ImageToolsLab</span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="../index.html#tools" class="nav-link">Tools</a>
+      <a href="/compress-image" class="nav-link">Compress</a>
+      <a href="/blog" class="nav-link nav-link-blog">📝 Blog</a>
+    </nav>
+    <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="/">Home</a> › <a href="../index.html#tools">Tools</a> › Image to Base64</div>
+    <h1>Image to Base64 Encoder</h1>
+    <p>Convert images to Base64 encoded strings for embedding directly in HTML, CSS, or JavaScript.</p>
+  </div>
+</section>
+
+<section class="tool-section">
+  <div class="container">
+    <div class="tool-wrapper">
+      <!-- Tabs -->
+      <div class="category-tabs" style="margin-bottom:24px;">
+        <button class="cat-tab active" id="encodeTab" onclick="switchTab('encode')">Image → Base64</button>
+        <button class="cat-tab" id="decodeTab" onclick="switchTab('decode')">Base64 → Image</button>
+      </div>
+
+      <!-- ENCODE -->
+      <div id="encodePanel">
+        <div class="drop-area" id="dropArea">
+          <div class="drop-icon">💻</div>
+          <p class="drop-title">Drop your image here or click to browse</p>
+          <p class="drop-sub">Supports JPG, PNG, WebP, GIF, SVG, BMP</p>
+          <input type="file" id="fileInput" accept="image/*" hidden/>
+          <button class="btn-primary" onclick="document.getElementById('fileInput').click()">Choose Image</button>
+        </div>
+
+        <div class="hidden" id="encodeResult">
+          <div style="display:flex;gap:16px;align-items:center;margin-bottom:16px;">
+            <img id="previewImg" alt="Preview" style="width:80px;height:80px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0;"/>
+            <div id="fileMeta" style="font-size:14px;color:#64748b;"></div>
+          </div>
+          <div class="control-group">
+            <label>Output Format</label>
+            <select id="outputFormat">
+              <option value="dataurl">Data URL (data:image/...;base64,...)</option>
+              <option value="base64only">Base64 only (without data: prefix)</option>
+              <option value="imgTag">HTML &lt;img&gt; tag</option>
+              <option value="cssUrl">CSS url()</option>
+            </select>
+          </div>
+          <div style="position:relative;">
+            <textarea id="base64Output" readonly style="width:100%;height:180px;font-family:monospace;font-size:12px;padding:12px;border:1px solid #e2e8f0;border-radius:10px;resize:vertical;background:#f8fafc;color:#1e293b;box-sizing:border-box;"></textarea>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">
+            <button class="btn-primary" id="copyBtn">📋 Copy to Clipboard</button>
+            <button class="btn-secondary" id="downloadTxtBtn">⬇ Download as .txt</button>
+            <span id="copyStatus" style="align-self:center;font-size:13px;color:#22c55e;font-weight:600;"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- DECODE -->
+      <div id="decodePanel" class="hidden">
+        <div class="control-group">
+          <label>Paste Base64 or Data URL below:</label>
+          <textarea id="base64Input" placeholder="Paste data:image/png;base64,... or just the base64 string here" style="width:100%;height:160px;font-family:monospace;font-size:12px;padding:12px;border:1px solid #e2e8f0;border-radius:10px;resize:vertical;box-sizing:border-box;"></textarea>
+        </div>
+        <button class="btn-primary" id="decodeBtn">Decode Image</button>
+        <div class="hidden" id="decodeResult" style="margin-top:20px;">
+          <p class="preview-label">Decoded Image</p>
+          <img id="decodedImg" alt="Decoded" style="max-width:100%;border-radius:10px;border:1px solid #e2e8f0;margin-top:8px;"/>
+          <br/>
+          <button class="btn-secondary" id="downloadDecodedBtn" style="margin-top:12px;">⬇ Download Image</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-bottom"><div class="container"><p>© 2025 ImageToolsLab.com — <a href="/privacy">Privacy Policy</a></p></div></div>
+</footer>
+
+<script src="../js/main.js"></script>
+<script src="../js/smart-picker.js"></script>
+<script src="../js/seo-sections.js"></script>
+<script>
+const dropArea = document.getElementById('dropArea');
+const fileInput = document.getElementById('fileInput');
+let currentDataUrl = null;
+
+function switchTab(tab) {
+  document.getElementById('encodePanel').classList.toggle('hidden', tab !== 'encode');
+  document.getElementById('decodePanel').classList.toggle('hidden', tab !== 'decode');
+  document.getElementById('encodeTab').classList.toggle('active', tab === 'encode');
+  document.getElementById('decodeTab').classList.toggle('active', tab === 'decode');
+}
+
+document.addEventListener('DOMContentLoaded', () => initSmartPicker({ containerId: 'dropArea', accept: 'image/*', label: 'Choose Image', subLabel: 'All image formats supported', icon: '📁', onFile: handleFile })); dropArea.addEventListener('dragover', e => { e.preventDefault(); dropArea.classList.add('drag-over'); });
+dropArea.addEventListener('dragleave', () => dropArea.classList.remove('drag-over'));
+dropArea.addEventListener('drop', e => { e.preventDefault(); dropArea.classList.remove('drag-over'); handleFile(e.dataTransfer.files[0]); });
+fileInput.addEventListener('change', () => handleFile(fileInput.files[0]));
+document.getElementById('outputFormat').addEventListener('change', updateOutput);
+
+function handleFile(file) {
+  if (!file || !file.type.startsWith('image/')) return alert('Please select an image.');
+  const reader = new FileReader();
+  reader.onload = e => {
+    currentDataUrl = e.target.result;
+    document.getElementById('previewImg').src = currentDataUrl;
+    document.getElementById('fileMeta').innerHTML = `<strong>${file.name}</strong><br>${formatSize(file.size)} · ${file.type}`;
+    updateOutput();
+    document.getElementById('encodeResult').classList.remove('hidden');
+    dropArea.classList.add('hidden');
+  };
+  reader.readAsDataURL(file);
+}
+
+function updateOutput() {
+  if (!currentDataUrl) return;
+  const fmt = document.getElementById('outputFormat').value;
+  const base64 = currentDataUrl.split(',')[1];
+  const mime = currentDataUrl.split(';')[0].split(':')[1];
+  let out;
+  if (fmt === 'dataurl') out = currentDataUrl;
+  else if (fmt === 'base64only') out = base64;
+  else if (fmt === 'imgTag') out = `<img src="${currentDataUrl}" alt="image"/>`;
+  else out = `url('${currentDataUrl}')`;
+  document.getElementById('base64Output').value = out;
+}
+
+document.getElementById('copyBtn').addEventListener('click', () => {
+  navigator.clipboard.writeText(document.getElementById('base64Output').value).then(() => {
+    document.getElementById('copyStatus').textContent = '✅ Copied!';
+    setTimeout(() => document.getElementById('copyStatus').textContent = '', 2000);
+  });
+});
+
+document.getElementById('downloadTxtBtn').addEventListener('click', () => {
+  const blob = new Blob([document.getElementById('base64Output').value], {type:'text/plain'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'base64_output.txt'; a.click();
+});
+
+document.getElementById('decodeBtn').addEventListener('click', () => {
+  let input = document.getElementById('base64Input').value.trim();
+  if (!input) return alert('Please paste a Base64 string first.');
+  if (!input.startsWith('data:')) input = 'data:image/png;base64,' + input;
+  const img = document.getElementById('decodedImg');
+  img.src = input;
+  img.onerror = () => alert('Invalid Base64 string. Please check your input.');
+  document.getElementById('decodeResult').classList.remove('hidden');
+  document.getElementById('downloadDecodedBtn').onclick = () => {
+    const a = document.createElement('a'); a.href = input; a.download = 'decoded_image.png'; a.click();
+  };
+});
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1048576) return (bytes/1024).toFixed(1) + ' KB';
+  return (bytes/1048576).toFixed(2) + ' MB';
+}
+</script>
+</body>
+</html>

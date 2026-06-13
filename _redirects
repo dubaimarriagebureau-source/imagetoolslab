@@ -1,0 +1,93 @@
+# ImageToolsLab — Netlify Clean URL Redirects
+# Yeh file imagetoolslab/ root folder mein rakhni hai
+# Result: imagetoolslab.com/jpg-to-png (instead of /pages/jpg-to-png.html)
+
+# ── HOMEPAGE ──
+/home                           /index.html                         200
+
+# ── CONVERT TOOLS ──
+/jpg-to-png                     /pages/jpg-to-png.html              200
+/png-to-jpg                     /pages/png-to-jpg.html              200
+/webp-converter                 /pages/webp-converter.html          200
+/heic-to-jpg                    /pages/heic-to-jpg.html             200
+/svg-to-png                     /pages/svg-to-png.html              200
+/image-converter                /pages/convert.html                 200
+/convert                        /pages/convert.html                 200
+
+# ── OPTIMIZE TOOLS ──
+/compress-image                 /pages/compress.html                200
+/compress                       /pages/compress.html                200
+/resize-image                   /pages/resize.html                  200
+/resize                         /pages/resize.html                  200
+/bulk-compress                  /pages/bulk-compress.html           200
+/bulk-image-compressor          /pages/bulk-compress.html           200
+
+# ── EDIT TOOLS ──
+/crop-image                     /pages/crop.html                    200
+/crop                           /pages/crop.html                    200
+/rotate-image                   /pages/rotate.html                  200
+/rotate                         /pages/rotate.html                  200
+/add-watermark                  /pages/watermark.html               200
+/watermark                      /pages/watermark.html               200
+/blur-background                /pages/blur-bg.html                 200
+/blur-image                     /pages/blur-bg.html                 200
+/grayscale                      /pages/grayscale.html               200
+/black-and-white                /pages/grayscale.html               200
+/image-editor                   /pages/image-editor.html            200
+
+# ── UTILITY TOOLS ──
+/image-metadata                 /pages/metadata.html                200
+/exif-viewer                    /pages/metadata.html                200
+/color-picker                   /pages/color-picker.html            200
+/image-to-base64                /pages/base64.html                  200
+/base64-encoder                 /pages/base64.html                  200
+
+# ── PDF TOOLS ──
+/pdf-to-jpg                     /pages/pdf-to-jpg.html              200
+/jpg-to-pdf                     /pages/jpg-to-pdf.html              200
+/images-to-pdf                  /pages/jpg-to-pdf.html              200
+
+# ── STATIC PAGES ──
+/privacy                        /pages/privacy.html                 200
+/privacy-policy                 /pages/privacy.html                 200
+/terms                          /pages/terms.html                   200
+/terms-of-use                   /pages/terms.html                   200
+/about                          /pages/about.html                   200
+/contact                        /pages/contact.html                 200
+
+# ── OLD .html URLs → Clean URLs (301 Permanent Redirect) ──
+/pages/jpg-to-png.html          /jpg-to-png                         301
+/pages/png-to-jpg.html          /png-to-jpg                         301
+/pages/webp-converter.html      /webp-converter                     301
+/pages/heic-to-jpg.html         /heic-to-jpg                        301
+/pages/svg-to-png.html          /svg-to-png                         301
+/pages/convert.html             /image-converter                    301
+/pages/compress.html            /compress-image                     301
+/pages/resize.html              /resize-image                       301
+/pages/bulk-compress.html       /bulk-compress                      301
+/pages/crop.html                /crop-image                         301
+/pages/rotate.html              /rotate-image                       301
+/pages/watermark.html           /add-watermark                      301
+/pages/blur-bg.html             /blur-background                    301
+/pages/grayscale.html           /grayscale                          301
+/pages/image-editor.html        /image-editor                       301
+/pages/metadata.html            /image-metadata                     301
+/pages/color-picker.html        /color-picker                       301
+/pages/base64.html              /image-to-base64                    301
+/pages/pdf-to-jpg.html          /pdf-to-jpg                         301
+/pages/jpg-to-pdf.html          /jpg-to-pdf                         301
+/pages/privacy.html             /privacy                            301
+/pages/terms.html               /terms                              301
+/pages/about.html               /about                              301
+/pages/contact.html             /contact                            301
+
+# ── BLOG ──
+/blog                                           /blog/index.html                                            200
+/blog/how-to-compress-images-without-losing-quality  /blog/how-to-compress-images-without-losing-quality.html  200
+/blog/jpg-vs-png-vs-webp                        /blog/jpg-vs-png-vs-webp.html                               200
+/blog/resize-images-for-social-media            /blog/resize-images-for-social-media.html                   200
+/blog/what-is-heic-how-to-convert-to-jpg        /blog/what-is-heic-how-to-convert-to-jpg.html               200
+/blog/how-to-add-watermark-to-photos            /blog/how-to-add-watermark-to-photos.html                   200
+/blog/reduce-image-file-size-for-website        /blog/reduce-image-file-size-for-website.html               200
+/blog/how-to-convert-pdf-to-jpg-free            /blog/how-to-convert-pdf-to-jpg-free.html                   200
+/blog/best-free-online-image-tools-2025         /blog/best-free-online-image-tools-2025.html                200
